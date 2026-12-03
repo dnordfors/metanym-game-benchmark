@@ -123,3 +123,14 @@
 | Two judges on all parallel contexts: Pearson r, mean over pairs (range) | 0.72 (0.63–0.86) |
 | All judges on all parallel contexts: Krippendorff's α, interval | 0.66 |
 | A rating of 4 or lower: another judge gives one too (base rate) | 67% (27%) |
+
+### councils
+
+| Council | Compared with | Models | Pearson r [95% CI] | Spearman ρ [95% CI] |
+|---|---|---:|---:|---:|
+| Anthropic's two judges | DeepSeek's two judges | 38 | 0.92 [0.86, 0.96] | 0.91 [0.79, 0.96] |
+| Anthropic's two judges | OpenAI's two judges | 38 | 0.90 [0.83, 0.95] | 0.90 [0.78, 0.95] |
+| DeepSeek's two judges | OpenAI's two judges | 38 | 0.91 [0.85, 0.94] | 0.85 [0.69, 0.93] |
+| Anthropic's two judges | the other four judges | 38 | 0.93 [0.88, 0.97] | 0.94 [0.85, 0.97] |
+| DeepSeek's two judges | the other four judges | 38 | 0.93 [0.89, 0.96] | 0.90 [0.77, 0.95] |
+| OpenAI's two judges | the other four judges | 38 | 0.92 [0.87, 0.96] | 0.89 [0.76, 0.95] |

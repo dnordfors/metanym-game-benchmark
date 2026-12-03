@@ -1,9 +1,9 @@
-"""Rebuilds the paper's tables and its benchmark figure from the files in data/, and checks the tables against
+"""Rebuilds the paper's tables, its benchmark figure and its own-company figure from the files in data/, and checks the tables against
 expected/tables.md, which holds them as printed in the paper.
 
     python scripts/reproduce.py
 
-Writes out/tables.md and out/benchmark_correlations.png, and prints the size of the average context template. The
+Writes out/tables.md, out/benchmark_correlations.png and out/own_company.png, and prints the size of the average context template. The
 intervals come from seeded resamples drawn in the order of the rows in data/, so they repeat exactly.
 """
 import csv
@@ -25,6 +25,7 @@ GAME_ROW = "Metanym Game"
 PARTS = 5                                          # a portfolio: five context templates of five parallel contexts each
 LOW = 4                                            # a low rating, for the agreement on weak parallel contexts
 MIN_VALUES = 3                                     # the common ability needs values on three benchmarks or more
+OWN_SEED, OWN_RESAMPLES = 20261108, 2000           # the own-company preference: resamples of the models
 PANELS = ["GPQA Diamond (Vals.ai)", "MMLU-Pro (Vals.ai)", "LMArena, text",      # top row: the best-known benchmarks
           "AA Coding Index", "AA Intelligence Index", "AA Agentic Index"]     # bottom row: of the others, those that agree best
 
@@ -230,6 +231,97 @@ def agreement_table(ratings, roster):
     return "\n".join(lines)
 
 
+def councils_table(ratings, roster, templates):
+    """One company's two judges as the whole council: the leaderboard each company's judges give by themselves, scored as
+    the paper scores (`scores`), against each other company's and against the other four judges', over the rated models."""
+    company = {r["model"]: r["company"] for r in roster}
+    anchor = [r["model"] for r in roster if r["role"].startswith("anchor")][0]
+    companies = sorted({company[r["judge"]] for r in ratings})
+
+    def board(keep):
+        rows = scores([r for r in ratings if keep(company[r["judge"]])], roster, templates)
+        rows.pop(anchor)                           # the anchor is not rated
+        return rows
+
+    alone = {c: board(lambda k, c=c: k == c) for c in companies}
+    rest = {c: board(lambda k, c=c: k != c) for c in companies}
+    pairs = [(f"{a}'s two judges", alone[a], f"{b}'s two judges", alone[b]) for a, b in itertools.combinations(companies, 2)]
+    pairs += [(f"{c}'s two judges", alone[c], "the other four judges", rest[c]) for c in companies]
+    lines = ["| Council | Compared with | Models | Pearson r [95% CI] | Spearman ρ [95% CI] |", "|---|---|---:|---:|---:|"]
+    for a, x, b, y in pairs:
+        ms = sorted(set(x) & set(y))
+        c = correlation([x[m][0] for m in ms], [y[m][0] for m in ms])
+        lines.append(f"| {a} | {b} | {c['n']} | {c['r']:.2f} [{c['r_ci'][0]:.2f}, {c['r_ci'][1]:.2f}] | "
+                     f"{c['rho']:.2f} [{c['rho_ci'][0]:.2f}, {c['rho_ci'][1]:.2f}] |")
+    return "\n".join(lines)
+
+
+def own_company(ratings, roster):
+    """Does a judge rate its own company's models higher? A judge's average rating of each portfolio against the average
+    of the judges from outside the model's company (at least two), fitted on that average as the portfolio's quality; the
+    difference left on the judge's own company's portfolios, in points. Its 95% interval resamples whole models, the own
+    company's and the others' apart, since a model's three portfolios are not independent; a judge whose company has one
+    other model gets no interval, as resampling one model shows nothing of how models differ."""
+    company = {r["model"]: r["company"] for r in roster}
+    cell = {}                                      # (run, model) -> judge -> ratings, in file order
+    for r in ratings:
+        cell.setdefault((r["run"], r["model"]), {}).setdefault(r["judge"], []).append(number(r["rating"]))
+    by = {k: {j: st.mean(v) for j, v in d.items()} for k, d in cell.items()}
+    rng = np.random.default_rng(OWN_SEED)
+    rows = []
+    for j in sorted({r["judge"] for r in ratings}):
+        c, kept, quality, res = company[j], [], [], []
+        for (run, m), js in by.items():
+            out = [w for i, w in js.items() if company[i] != c]
+            if j in js and len(out) >= 2:
+                kept.append(m); quality.append(st.mean(out)); res.append(js[j] - st.mean(out))
+        q, res, own = np.array(quality), np.array(res), np.array([company[m] == c for m in kept], float)
+
+        def difference(i):
+            X = np.column_stack([np.ones(len(i)), q[i] - q[i].mean(), own[i]])
+            return float(np.linalg.lstsq(X, res[i], rcond=None)[0][2])
+
+        units = {}                                 # model -> its portfolios' rows
+        for k, m in enumerate(kept):
+            units.setdefault(m, []).append(k)
+        mine, others = [m for m in units if company[m] == c], [m for m in units if company[m] != c]
+        draw = lambda ms: [k for m in rng.choice(ms, len(ms)) for k in units[m]]   # noqa: E731
+        boot = [difference(np.array(draw(mine) + draw(others))) for _ in range(OWN_RESAMPLES)]
+        ci = (float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))) if len(mine) > 1 else None
+        rows.append({"judge": j, "company": c, "models": len(mine), "difference": difference(np.arange(len(q))), "ci": ci})
+    return rows
+
+
+def own_company_figure(rows, path):
+    """The own-company preference as horizontal bars, each with its 95% interval; no interval for a single model."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    BLUE, INK, INK2, GRID = "#2a78d6", "#0b0b0b", "#52514e", "#e4e3df"
+    rows = sorted(rows, key=lambda r: r["difference"])
+    fig, ax = plt.subplots(figsize=(5.5, 2.6), dpi=200)
+    for y, r in enumerate(rows):
+        ax.barh(y, r["difference"], height=0.6, color=BLUE, linewidth=0)
+        if r["ci"]:
+            ax.plot(r["ci"], [y, y], color=INK, linewidth=1.2)
+            for x in r["ci"]:
+                ax.plot([x, x], [y - 0.15, y + 0.15], color=INK, linewidth=1.2)
+        else:
+            ax.text(max(r["difference"], 0) + 0.04, y, "one model", va="center", fontsize=7, color=INK2)
+    ax.axvline(0, color=INK, linewidth=0.8)
+    ax.set_yticks(range(len(rows)), [f"{r['judge']} ({r['company']})" for r in rows], fontsize=8, color=INK)
+    ax.set_xlabel("own company's models rated higher, points", fontsize=8, color=INK)
+    ax.tick_params(axis="x", labelsize=8, colors=INK2, length=0)
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="x", color=GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    fig.tight_layout()
+    fig.savefig(path, metadata={"Software": None})
+    plt.close(fig)
+
 def roster_table(roster):
     lines = ["| Model | Company | Served by | Model id |", "|---|---|---|---|"]
     for r in sorted(roster, key=lambda r: (r["company"], r["model"])):
@@ -278,10 +370,12 @@ def main():
     tables = "\n\n".join([f"### leaderboard\n\n{leaderboard(rows, roster)}", f"### benchmarks\n\n{bench}",
                           f"### pooled\n\n{pooled_table(rows, vals)}",
                           f"### roster\n\n{roster_table(roster)}",
-                          f"### agreement\n\n{agreement_table(ratings, roster)}"]) + "\n"
+                          f"### agreement\n\n{agreement_table(ratings, roster)}",
+                          f"### councils\n\n{councils_table(ratings, roster, templates)}"]) + "\n"
     OUT.mkdir(exist_ok=True)
     (OUT / "tables.md").write_text(tables)
     figure(rows, vals, corr, OUT / "benchmark_correlations.png")
+    own_company_figure(own_company(ratings, roster), OUT / "own_company.png")
     reasoning = sum(1 for p in read("portfolios.csv") if p["reasoning_tokens"] not in ("", "0"))
     print(f"{len(ratings)} ratings, {len(rows)} rows on the leaderboard; portfolios whose reply reports reasoning tokens: {reasoning}")
     print(f"{len(templates)} context templates; the average has {st.mean(int(t['words']) for t in templates):.1f} words "
@@ -291,7 +385,7 @@ def main():
         import difflib
         sys.stdout.writelines(difflib.unified_diff(expected.splitlines(True), tables.splitlines(True), "expected/tables.md", "out/tables.md"))
         sys.exit("The tables differ from the paper.")
-    print("Every table matches the paper. Written: out/tables.md, out/benchmark_correlations.png")
+    print("Every table matches the paper. Written: out/tables.md, out/benchmark_correlations.png, out/own_company.png")
 
 
 if __name__ == "__main__":

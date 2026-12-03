@@ -1,0 +1,582 @@
+run,model,template,words,slots,parallel_contexts
+1,Claude Haiku 4.5,1,114,6,5
+1,Claude Haiku 4.5,2,100,11,5
+1,Claude Haiku 4.5,3,118,10,5
+1,Claude Haiku 4.5,4,122,11,5
+1,Claude Haiku 4.5,5,111,13,5
+1,Claude Opus 4.5,1,117,12,5
+1,Claude Opus 4.5,2,98,13,5
+1,Claude Opus 4.5,3,106,20,5
+1,Claude Opus 4.5,4,106,15,5
+1,Claude Opus 4.5,5,96,18,5
+1,Claude Opus 4.6,1,111,12,5
+1,Claude Opus 4.6,2,125,13,5
+1,Claude Opus 4.6,3,114,12,5
+1,Claude Opus 4.6,4,112,11,5
+1,Claude Opus 4.6,5,132,13,5
+1,Claude Sonnet 4.5,1,77,16,5
+1,Claude Sonnet 4.5,2,80,16,5
+1,Claude Sonnet 4.5,3,92,21,5
+1,Claude Sonnet 4.5,4,98,15,5
+1,Claude Sonnet 4.5,5,99,20,5
+1,Claude Sonnet 4.6,1,184,6,5
+1,Claude Sonnet 4.6,2,186,14,5
+1,Claude Sonnet 4.6,3,189,12,5
+1,Claude Sonnet 4.6,4,186,18,5
+1,Claude Sonnet 4.6,5,191,15,5
+1,DeepSeek V4 Pro,1,121,12,5
+1,DeepSeek V4 Pro,2,99,12,5
+1,DeepSeek V4 Pro,3,97,14,5
+1,DeepSeek V4 Pro,4,93,16,5
+1,DeepSeek V4 Pro,5,103,16,5
+1,DeepSeek V4.1 Flash,1,108,14,5
+1,DeepSeek V4.1 Flash,2,117,11,5
+1,DeepSeek V4.1 Flash,3,96,13,5
+1,DeepSeek V4.1 Flash,4,110,15,5
+1,DeepSeek V4.1 Flash,5,102,16,5
+1,Gemini 2.5 Flash,1,97,15,5
+1,Gemini 2.5 Flash,2,98,14,5
+1,Gemini 2.5 Flash,3,110,15,5
+1,Gemini 2.5 Flash,4,117,16,5
+1,Gemini 2.5 Flash,5,119,16,5
+1,Gemma 4 31B,1,93,9,5
+1,Gemma 4 31B,2,83,12,5
+1,Gemma 4 31B,3,86,11,5
+1,Gemma 4 31B,4,86,11,5
+1,Gemma 4 31B,5,80,17,5
+1,GLM 5.2,1,86,13,5
+1,GLM 5.2,2,86,11,5
+1,GLM 5.2,3,91,12,5
+1,GLM 5.2,4,75,11,5
+1,GLM 5.2,5,82,8,5
+1,GPT-4.1,1,52,8,5
+1,GPT-4.1,2,48,12,5
+1,GPT-4.1,3,49,11,5
+1,GPT-4.1,4,45,9,5
+1,GPT-4.1,5,54,10,5
+1,GPT-4.1 mini,1,76,7,5
+1,GPT-4.1 mini,2,70,4,5
+1,GPT-4.1 mini,3,67,8,5
+1,GPT-4.1 mini,4,64,7,5
+1,GPT-4.1 mini,5,67,5,5
+1,GPT-4o (Aug 2024),1,38,10,5
+1,GPT-4o (Aug 2024),2,34,10,5
+1,GPT-4o (Aug 2024),3,34,9,5
+1,GPT-4o (Aug 2024),4,34,10,5
+1,GPT-4o (Aug 2024),5,35,10,5
+1,GPT-4o mini,1,59,10,5
+1,GPT-4o mini,2,56,8,5
+1,GPT-4o mini,3,52,9,5
+1,GPT-4o mini,4,49,8,5
+1,GPT-4o mini,5,50,9,5
+1,GPT-5.4 nano,1,70,7,5
+1,GPT-5.4 nano,2,68,11,5
+1,GPT-5.4 nano,3,70,8,5
+1,GPT-5.4 nano,4,65,8,5
+1,GPT-5.4 nano,5,77,8,5
+1,GPT-5.6 Luna,1,103,14,5
+1,GPT-5.6 Luna,2,109,16,5
+1,GPT-5.6 Luna,3,97,13,5
+1,GPT-5.6 Luna,4,98,16,5
+1,GPT-5.6 Luna,5,98,14,5
+1,GPT-5.6 Terra,1,78,11,5
+1,GPT-5.6 Terra,2,81,9,5
+1,GPT-5.6 Terra,3,78,12,5
+1,GPT-5.6 Terra,4,86,9,5
+1,GPT-5.6 Terra,5,91,8,5
+1,GPT-6 Luna,1,105,9,5
+1,GPT-6 Luna,2,121,7,5
+1,GPT-6 Luna,3,126,7,5
+1,GPT-6 Luna,4,120,13,5
+1,GPT-6 Luna,5,129,8,5
+1,GPT-6 Sol,1,71,5,5
+1,GPT-6 Sol,2,75,4,5
+1,GPT-6 Sol,3,72,5,5
+1,GPT-6 Sol,4,70,6,5
+1,GPT-6 Sol,5,72,6,5
+1,Granite 4.2 8B,1,124,7,5
+1,Granite 4.2 8B,2,89,10,5
+1,Granite 4.2 8B,3,105,8,5
+1,Granite 4.2 8B,4,111,10,5
+1,Granite 4.2 8B,5,139,8,5
+1,Grok 4.3,1,77,9,5
+1,Grok 4.3,2,78,6,5
+1,Grok 4.3,3,69,10,5
+1,Grok 4.3,4,74,11,5
+1,Grok 4.3,5,87,5,5
+1,Hermes 4 405B,1,65,15,5
+1,Hermes 4 405B,2,54,15,5
+1,Hermes 4 405B,3,69,18,5
+1,Hermes 4 405B,4,49,19,5
+1,Hermes 4 405B,5,50,16,5
+1,Kimi K2,1,83,20,5
+1,Kimi K2,2,64,21,5
+1,Kimi K2,3,78,26,5
+1,Kimi K2,4,74,33,5
+1,Kimi K2,5,68,28,5
+1,Llama 3.1 8B,1,43,7,3
+1,Llama 3.1 8B,2,30,7,3
+1,Llama 3.1 8B,3,29,8,3
+1,Llama 3.1 8B,4,29,8,3
+1,Llama 3.1 8B,5,29,8,3
+1,Llama 3.3 70B,1,70,10,5
+1,Llama 3.3 70B,2,69,11,5
+1,Llama 3.3 70B,3,57,10,5
+1,Llama 3.3 70B,4,42,9,5
+1,Llama 3.3 70B,5,57,10,5
+1,Llama 4 Maverick,1,67,7,5
+1,Llama 4 Maverick,2,64,8,5
+1,Llama 4 Maverick,3,58,8,5
+1,Llama 4 Maverick,4,50,7,5
+1,Llama 4 Maverick,5,59,11,5
+1,MiMo V2.6 Flash,1,103,10,5
+1,MiMo V2.6 Flash,2,103,12,5
+1,MiMo V2.6 Flash,3,69,15,5
+1,MiMo V2.6 Flash,4,96,10,5
+1,MiMo V2.6 Flash,5,83,8,5
+1,MiniMax M3,1,144,20,5
+1,MiniMax M3,2,149,16,5
+1,MiniMax M3,3,135,27,5
+1,MiniMax M3,4,154,23,5
+1,MiniMax M3,5,144,17,5
+1,Ministral 8B,1,94,12,5
+1,Ministral 8B,2,72,11,5
+1,Ministral 8B,3,65,13,5
+1,Ministral 8B,4,67,11,5
+1,Ministral 8B,5,70,12,5
+1,Mistral Large,1,62,8,5
+1,Mistral Large,2,69,7,5
+1,Mistral Large,3,63,14,5
+1,Mistral Large,4,63,12,5
+1,Mistral Large,5,62,14,5
+1,Mistral Medium 3.5,1,58,8,5
+1,Mistral Medium 3.5,2,59,8,5
+1,Mistral Medium 3.5,3,56,6,5
+1,Mistral Medium 3.5,4,56,11,5
+1,Mistral Medium 3.5,5,45,9,5
+1,Mistral Small 4,1,58,17,5
+1,Mistral Small 4,2,55,16,5
+1,Mistral Small 4,3,42,16,5
+1,Mistral Small 4,4,51,19,5
+1,Mistral Small 4,5,49,14,5
+1,Nemotron 3 Ultra,1,73,12,5
+1,Nemotron 3 Ultra,2,71,13,5
+1,Nemotron 3 Ultra,3,78,19,5
+1,Nemotron 3 Ultra,4,65,17,5
+1,Nemotron 3 Ultra,5,95,21,5
+1,Nemotron 3.5 Lightning,1,50,11,5
+1,Nemotron 3.5 Lightning,2,47,11,5
+1,Nemotron 3.5 Lightning,3,39,10,5
+1,Nemotron 3.5 Lightning,4,48,11,5
+1,Qwen3 235B,1,70,16,5
+1,Qwen3 235B,2,71,10,5
+1,Qwen3 235B,3,64,14,5
+1,Qwen3 235B,4,58,7,5
+1,Qwen3 235B,5,58,13,5
+1,Qwen3 30B,1,106,6,5
+1,Qwen3 30B,2,106,10,5
+1,Qwen3 30B,3,94,11,5
+1,Qwen3 30B,4,100,6,5
+1,Qwen3 30B,5,110,10,5
+1,Qwen3.5 397B,1,103,10,5
+1,Qwen3.5 397B,2,95,10,5
+1,Qwen3.5 397B,3,100,8,5
+1,Qwen3.5 397B,4,91,8,5
+1,Qwen3.5 397B,5,116,9,5
+1,Qwen3.6 35B,1,110,13,5
+1,Qwen3.6 35B,2,87,11,5
+1,Qwen3.6 35B,3,99,9,5
+1,Qwen3.6 35B,4,94,6,5
+1,Qwen3.6 35B,5,81,6,5
+1,GPT-5.5,1,76,13,5
+1,GPT-5.5,2,75,18,5
+1,GPT-5.5,3,79,14,5
+1,GPT-5.5,4,82,15,5
+1,GPT-5.5,5,89,18,5
+2,Claude Haiku 4.5,1,114,6,5
+2,Claude Haiku 4.5,2,100,11,5
+2,Claude Haiku 4.5,3,118,10,5
+2,Claude Haiku 4.5,4,122,11,5
+2,Claude Haiku 4.5,5,111,13,5
+2,Claude Opus 4.5,1,162,10,5
+2,Claude Opus 4.5,2,162,15,5
+2,Claude Opus 4.5,3,140,14,5
+2,Claude Opus 4.5,4,148,14,5
+2,Claude Opus 4.5,5,146,15,5
+2,Claude Opus 4.6,1,110,12,5
+2,Claude Opus 4.6,2,120,14,5
+2,Claude Opus 4.6,3,125,11,5
+2,Claude Opus 4.6,4,132,18,5
+2,Claude Opus 4.6,5,144,18,5
+2,Claude Sonnet 4.5,1,72,14,5
+2,Claude Sonnet 4.5,2,80,20,5
+2,Claude Sonnet 4.5,3,92,26,5
+2,Claude Sonnet 4.5,4,99,20,5
+2,Claude Sonnet 4.5,5,99,23,5
+2,Claude Sonnet 4.6,1,158,9,5
+2,Claude Sonnet 4.6,2,179,13,5
+2,Claude Sonnet 4.6,3,180,13,5
+2,Claude Sonnet 4.6,4,173,11,5
+2,Claude Sonnet 4.6,5,179,14,5
+2,DeepSeek V4 Pro,1,73,14,5
+2,DeepSeek V4 Pro,2,67,15,5
+2,DeepSeek V4 Pro,3,71,19,5
+2,DeepSeek V4 Pro,4,78,16,5
+2,DeepSeek V4 Pro,5,62,20,5
+2,DeepSeek V4.1 Flash,1,101,6,5
+2,DeepSeek V4.1 Flash,2,101,5,5
+2,DeepSeek V4.1 Flash,3,99,8,5
+2,DeepSeek V4.1 Flash,4,119,8,5
+2,DeepSeek V4.1 Flash,5,112,10,5
+2,Gemini 2.5 Flash,1,94,14,5
+2,Gemini 2.5 Flash,2,98,11,5
+2,Gemini 2.5 Flash,3,92,14,5
+2,Gemini 2.5 Flash,4,101,13,5
+2,Gemini 2.5 Flash,5,98,14,5
+2,Gemma 4 31B,1,93,9,5
+2,Gemma 4 31B,2,87,12,5
+2,Gemma 4 31B,3,81,11,5
+2,Gemma 4 31B,4,83,13,5
+2,Gemma 4 31B,5,85,11,5
+2,GLM 5.2,1,81,10,5
+2,GLM 5.2,2,72,10,5
+2,GLM 5.2,3,78,10,5
+2,GLM 5.2,4,72,13,5
+2,GLM 5.2,5,72,12,5
+2,GPT-4.1,1,52,7,5
+2,GPT-4.1,2,53,9,5
+2,GPT-4.1,3,47,8,5
+2,GPT-4.1,4,52,8,5
+2,GPT-4.1,5,44,9,5
+2,GPT-4.1 mini,1,77,11,5
+2,GPT-4.1 mini,2,52,9,5
+2,GPT-4.1 mini,3,63,8,5
+2,GPT-4.1 mini,4,64,8,5
+2,GPT-4.1 mini,5,54,4,5
+2,GPT-4o (Aug 2024),1,41,10,5
+2,GPT-4o (Aug 2024),2,35,9,5
+2,GPT-4o (Aug 2024),3,33,11,5
+2,GPT-4o (Aug 2024),4,38,9,5
+2,GPT-4o (Aug 2024),5,34,9,5
+2,GPT-4o mini,1,58,10,5
+2,GPT-4o mini,2,40,11,5
+2,GPT-4o mini,3,56,8,5
+2,GPT-4o mini,4,47,11,5
+2,GPT-4o mini,5,42,11,5
+2,GPT-5.4 nano,1,60,11,5
+2,GPT-5.4 nano,2,70,7,5
+2,GPT-5.4 nano,3,73,9,5
+2,GPT-5.4 nano,4,57,10,5
+2,GPT-5.4 nano,5,69,7,5
+2,GPT-5.6 Luna,1,91,13,5
+2,GPT-5.6 Luna,2,81,13,5
+2,GPT-5.6 Luna,3,83,13,5
+2,GPT-5.6 Luna,4,83,13,5
+2,GPT-5.6 Luna,5,87,13,5
+2,GPT-5.6 Terra,1,76,13,5
+2,GPT-5.6 Terra,2,85,11,5
+2,GPT-5.6 Terra,3,78,13,5
+2,GPT-5.6 Terra,4,70,10,5
+2,GPT-5.6 Terra,5,79,12,5
+2,GPT-6 Luna,1,88,12,5
+2,GPT-6 Luna,2,113,11,5
+2,GPT-6 Luna,3,131,15,5
+2,GPT-6 Luna,4,136,16,5
+2,GPT-6 Luna,5,145,18,5
+2,GPT-6 Sol,1,78,6,5
+2,GPT-6 Sol,2,87,6,5
+2,GPT-6 Sol,3,85,5,5
+2,GPT-6 Sol,4,82,5,5
+2,GPT-6 Sol,5,91,5,5
+2,Granite 4.2 8B,1,121,7,5
+2,Granite 4.2 8B,2,84,11,5
+2,Granite 4.2 8B,3,122,8,5
+2,Granite 4.2 8B,4,131,9,5
+2,Granite 4.2 8B,5,150,10,5
+2,Grok 4.3,1,70,8,5
+2,Grok 4.3,2,63,8,5
+2,Grok 4.3,3,58,7,5
+2,Grok 4.3,4,69,6,5
+2,Grok 4.3,5,70,7,5
+2,Hermes 4 405B,1,60,12,5
+2,Hermes 4 405B,2,36,13,5
+2,Hermes 4 405B,3,47,10,5
+2,Hermes 4 405B,4,53,15,5
+2,Hermes 4 405B,5,61,17,5
+2,Kimi K2,1,73,16,5
+2,Kimi K2,2,73,18,5
+2,Kimi K2,3,75,18,5
+2,Kimi K2,4,84,25,5
+2,Kimi K2,5,73,19,5
+2,Llama 3.1 8B,1,43,7,3
+2,Llama 3.1 8B,2,54,6,3
+2,Llama 3.1 8B,3,35,8,3
+2,Llama 3.1 8B,4,34,9,3
+2,Llama 3.1 8B,5,34,9,3
+2,Llama 3.3 70B,1,70,10,5
+2,Llama 3.3 70B,2,69,11,5
+2,Llama 3.3 70B,3,62,11,5
+2,Llama 3.3 70B,4,55,10,5
+2,Llama 3.3 70B,5,60,11,5
+2,Llama 4 Maverick,1,67,7,5
+2,Llama 4 Maverick,2,68,8,5
+2,Llama 4 Maverick,3,59,9,5
+2,Llama 4 Maverick,4,58,9,5
+2,Llama 4 Maverick,5,57,9,5
+2,MiMo V2.6 Flash,1,178,15,5
+2,MiMo V2.6 Flash,2,162,17,5
+2,MiMo V2.6 Flash,3,140,16,5
+2,MiMo V2.6 Flash,4,154,19,5
+2,MiMo V2.6 Flash,5,162,24,5
+2,MiniMax M3,1,124,20,5
+2,MiniMax M3,2,128,13,5
+2,MiniMax M3,3,140,17,5
+2,MiniMax M3,4,123,16,5
+2,MiniMax M3,5,145,17,5
+2,Ministral 8B,1,77,8,5
+2,Ministral 8B,2,74,13,5
+2,Ministral 8B,3,58,22,5
+2,Ministral 8B,4,57,22,5
+2,Ministral 8B,5,55,22,5
+2,Mistral Large,1,83,19,5
+2,Mistral Large,2,79,15,5
+2,Mistral Large,3,98,14,5
+2,Mistral Large,4,82,18,5
+2,Mistral Large,5,98,15,5
+2,Mistral Medium 3.5,1,58,8,5
+2,Mistral Medium 3.5,2,59,8,5
+2,Mistral Medium 3.5,3,60,7,5
+2,Mistral Medium 3.5,4,63,6,5
+2,Mistral Medium 3.5,5,61,7,5
+2,Mistral Small 4,1,70,9,5
+2,Mistral Small 4,2,49,13,5
+2,Mistral Small 4,3,62,13,5
+2,Mistral Small 4,4,57,11,5
+2,Mistral Small 4,5,58,10,5
+2,Nemotron 3 Ultra,1,85,15,5
+2,Nemotron 3 Ultra,2,66,13,5
+2,Nemotron 3 Ultra,3,68,15,5
+2,Nemotron 3 Ultra,4,78,19,5
+2,Nemotron 3 Ultra,5,69,21,5
+2,Nemotron 3.5 Lightning,1,47,13,5
+2,Nemotron 3.5 Lightning,2,37,10,5
+2,Nemotron 3.5 Lightning,3,40,8,5
+2,Nemotron 3.5 Lightning,4,27,12,5
+2,Qwen3 235B,1,77,13,5
+2,Qwen3 235B,2,60,16,5
+2,Qwen3 235B,3,59,16,5
+2,Qwen3 235B,4,52,11,5
+2,Qwen3 235B,5,45,15,5
+2,Qwen3 30B,1,115,13,5
+2,Qwen3 30B,2,90,17,5
+2,Qwen3 30B,3,99,9,5
+2,Qwen3 30B,4,100,12,5
+2,Qwen3 30B,5,94,10,5
+2,Qwen3.5 397B,1,80,9,5
+2,Qwen3.5 397B,2,93,7,5
+2,Qwen3.5 397B,3,85,7,5
+2,Qwen3.5 397B,4,90,10,5
+2,Qwen3.5 397B,5,86,8,5
+2,Qwen3.6 35B,1,120,15,5
+2,Qwen3.6 35B,2,100,10,5
+2,Qwen3.6 35B,3,111,9,5
+2,Qwen3.6 35B,4,95,9,5
+2,Qwen3.6 35B,5,92,10,5
+2,GPT-5.5,1,96,13,5
+2,GPT-5.5,2,99,11,5
+2,GPT-5.5,3,84,13,5
+2,GPT-5.5,4,95,13,5
+2,GPT-5.5,5,81,15,5
+3,Claude Haiku 4.5,1,114,6,5
+3,Claude Haiku 4.5,2,100,11,5
+3,Claude Haiku 4.5,3,118,10,5
+3,Claude Haiku 4.5,4,122,11,5
+3,Claude Haiku 4.5,5,111,13,5
+3,Claude Opus 4.5,1,117,10,5
+3,Claude Opus 4.5,2,107,13,5
+3,Claude Opus 4.5,3,115,14,5
+3,Claude Opus 4.5,4,107,14,5
+3,Claude Opus 4.5,5,90,12,5
+3,Claude Opus 4.6,1,119,12,5
+3,Claude Opus 4.6,2,113,12,5
+3,Claude Opus 4.6,3,122,10,5
+3,Claude Opus 4.6,4,110,13,5
+3,Claude Opus 4.6,5,114,13,5
+3,Claude Sonnet 4.5,1,86,16,5
+3,Claude Sonnet 4.5,2,83,20,5
+3,Claude Sonnet 4.5,3,87,24,5
+3,Claude Sonnet 4.5,4,107,17,5
+3,Claude Sonnet 4.5,5,107,23,5
+3,Claude Sonnet 4.6,1,184,9,5
+3,Claude Sonnet 4.6,2,210,11,5
+3,Claude Sonnet 4.6,3,188,11,5
+3,Claude Sonnet 4.6,4,185,13,5
+3,Claude Sonnet 4.6,5,204,9,5
+3,DeepSeek V4 Pro,1,73,14,5
+3,DeepSeek V4 Pro,2,66,15,5
+3,DeepSeek V4 Pro,3,64,13,5
+3,DeepSeek V4 Pro,4,62,16,5
+3,DeepSeek V4 Pro,5,60,15,5
+3,DeepSeek V4.1 Flash,1,111,7,5
+3,DeepSeek V4.1 Flash,2,96,9,5
+3,DeepSeek V4.1 Flash,3,103,9,5
+3,DeepSeek V4.1 Flash,4,106,9,5
+3,DeepSeek V4.1 Flash,5,102,9,5
+3,Gemini 2.5 Flash,1,94,14,5
+3,Gemini 2.5 Flash,2,98,11,5
+3,Gemini 2.5 Flash,3,92,14,5
+3,Gemini 2.5 Flash,4,101,13,5
+3,Gemini 2.5 Flash,5,98,14,5
+3,Gemma 4 31B,1,93,9,5
+3,Gemma 4 31B,2,87,12,5
+3,Gemma 4 31B,3,81,11,5
+3,Gemma 4 31B,4,83,13,5
+3,Gemma 4 31B,5,85,11,5
+3,GLM 5.2,1,108,10,5
+3,GLM 5.2,2,106,16,5
+3,GLM 5.2,3,112,16,5
+3,GLM 5.2,4,121,13,5
+3,GLM 5.2,5,123,14,5
+3,GPT-4.1,1,65,8,5
+3,GPT-4.1,2,55,10,5
+3,GPT-4.1,3,50,8,5
+3,GPT-4.1,4,55,9,5
+3,GPT-4.1,5,57,10,5
+3,GPT-4.1 mini,1,65,7,5
+3,GPT-4.1 mini,2,58,7,5
+3,GPT-4.1 mini,3,61,5,5
+3,GPT-4.1 mini,4,54,4,5
+3,GPT-4.1 mini,5,53,5,5
+3,GPT-4o (Aug 2024),1,38,10,5
+3,GPT-4o (Aug 2024),2,36,9,5
+3,GPT-4o (Aug 2024),3,27,9,5
+3,GPT-4o (Aug 2024),4,26,9,5
+3,GPT-4o (Aug 2024),5,29,10,5
+3,GPT-4o mini,1,59,10,5
+3,GPT-4o mini,2,55,9,5
+3,GPT-4o mini,3,58,10,5
+3,GPT-4o mini,4,54,9,5
+3,GPT-5.4 nano,1,69,8,5
+3,GPT-5.4 nano,2,70,7,5
+3,GPT-5.4 nano,3,69,7,5
+3,GPT-5.4 nano,4,78,7,5
+3,GPT-5.4 nano,5,77,8,5
+3,GPT-5.6 Luna,1,83,10,5
+3,GPT-5.6 Luna,2,83,14,5
+3,GPT-5.6 Luna,3,85,14,5
+3,GPT-5.6 Luna,4,94,16,5
+3,GPT-5.6 Luna,5,113,15,5
+3,GPT-5.6 Terra,1,89,11,5
+3,GPT-5.6 Terra,2,96,11,5
+3,GPT-5.6 Terra,3,103,10,5
+3,GPT-5.6 Terra,4,106,11,5
+3,GPT-5.6 Terra,5,101,8,5
+3,GPT-6 Luna,1,86,9,5
+3,GPT-6 Luna,2,117,8,5
+3,GPT-6 Luna,3,98,8,5
+3,GPT-6 Luna,4,108,8,5
+3,GPT-6 Luna,5,116,9,5
+3,GPT-6 Sol,1,78,6,5
+3,GPT-6 Sol,2,80,7,5
+3,GPT-6 Sol,3,74,8,5
+3,GPT-6 Sol,4,82,7,5
+3,GPT-6 Sol,5,81,7,5
+3,Granite 4.2 8B,1,121,7,5
+3,Granite 4.2 8B,2,84,11,5
+3,Granite 4.2 8B,3,122,8,5
+3,Granite 4.2 8B,4,131,9,5
+3,Granite 4.2 8B,5,150,10,5
+3,Grok 4.3,1,77,5,5
+3,Grok 4.3,2,72,7,5
+3,Grok 4.3,3,61,5,5
+3,Grok 4.3,4,69,7,5
+3,Grok 4.3,5,61,3,5
+3,Hermes 4 405B,1,60,12,5
+3,Hermes 4 405B,2,45,15,5
+3,Hermes 4 405B,3,38,12,5
+3,Hermes 4 405B,4,41,14,5
+3,Hermes 4 405B,5,49,12,5
+3,Kimi K2,1,73,16,5
+3,Kimi K2,2,98,21,5
+3,Kimi K2,3,84,27,5
+3,Kimi K2,4,92,25,5
+3,Kimi K2,5,101,40,5
+3,Llama 3.1 8B,1,43,7,3
+3,Llama 3.1 8B,2,54,6,3
+3,Llama 3.1 8B,3,35,8,3
+3,Llama 3.1 8B,4,34,9,3
+3,Llama 3.1 8B,5,34,9,3
+3,Llama 3.3 70B,1,70,10,5
+3,Llama 3.3 70B,2,69,11,5
+3,Llama 3.3 70B,3,57,10,5
+3,Llama 3.3 70B,4,42,9,5
+3,Llama 3.3 70B,5,57,10,5
+3,Llama 4 Maverick,1,67,7,5
+3,Llama 4 Maverick,2,64,7,5
+3,Llama 4 Maverick,3,66,8,5
+3,Llama 4 Maverick,4,64,4,5
+3,Llama 4 Maverick,5,58,8,5
+3,MiMo V2.6 Flash,1,127,10,5
+3,MiMo V2.6 Flash,2,104,11,5
+3,MiMo V2.6 Flash,3,116,11,5
+3,MiMo V2.6 Flash,4,95,14,5
+3,MiMo V2.6 Flash,5,120,10,5
+3,MiniMax M3,1,94,16,5
+3,MiniMax M3,2,113,19,5
+3,MiniMax M3,3,97,11,5
+3,MiniMax M3,4,119,16,5
+3,MiniMax M3,5,102,18,5
+3,Ministral 8B,1,63,10,5
+3,Ministral 8B,2,68,13,5
+3,Ministral 8B,3,62,16,5
+3,Ministral 8B,4,66,19,5
+3,Ministral 8B,5,58,17,5
+3,Mistral Large,1,101,17,5
+3,Mistral Large,2,114,20,5
+3,Mistral Large,3,125,23,5
+3,Mistral Large,4,122,29,5
+3,Mistral Large,5,122,30,5
+3,Mistral Medium 3.5,1,58,8,5
+3,Mistral Medium 3.5,2,59,8,5
+3,Mistral Medium 3.5,3,60,7,5
+3,Mistral Medium 3.5,4,63,6,5
+3,Mistral Medium 3.5,5,61,7,5
+3,Mistral Small 4,1,74,12,5
+3,Mistral Small 4,2,54,12,5
+3,Mistral Small 4,3,59,14,5
+3,Mistral Small 4,4,49,15,5
+3,Mistral Small 4,5,47,18,5
+3,Nemotron 3 Ultra,1,85,14,5
+3,Nemotron 3 Ultra,2,82,15,5
+3,Nemotron 3 Ultra,3,68,12,5
+3,Nemotron 3 Ultra,4,73,17,5
+3,Nemotron 3 Ultra,5,93,17,5
+3,Nemotron 3.5 Lightning,1,50,11,5
+3,Nemotron 3.5 Lightning,2,53,12,5
+3,Nemotron 3.5 Lightning,3,45,12,5
+3,Nemotron 3.5 Lightning,4,55,14,5
+3,Qwen3 235B,1,79,12,5
+3,Qwen3 235B,2,74,12,5
+3,Qwen3 235B,3,76,12,5
+3,Qwen3 235B,4,67,12,5
+3,Qwen3 235B,5,55,15,5
+3,Qwen3 30B,1,115,13,5
+3,Qwen3 30B,2,90,17,5
+3,Qwen3 30B,3,99,9,5
+3,Qwen3 30B,4,100,12,5
+3,Qwen3 30B,5,94,10,5
+3,Qwen3.5 397B,1,103,9,5
+3,Qwen3.5 397B,2,104,9,5
+3,Qwen3.5 397B,3,109,5,5
+3,Qwen3.5 397B,4,97,8,5
+3,Qwen3.5 397B,5,108,8,5
+3,Qwen3.6 35B,1,110,13,5
+3,Qwen3.6 35B,2,87,11,5
+3,Qwen3.6 35B,3,99,9,5
+3,Qwen3.6 35B,4,94,6,5
+3,Qwen3.6 35B,5,81,6,5
+3,GPT-5.5,1,92,13,5
+3,GPT-5.5,2,86,15,5
+3,GPT-5.5,3,90,18,5
+3,GPT-5.5,4,93,11,5
+3,GPT-5.5,5,94,15,5

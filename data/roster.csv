@@ -1,0 +1,40 @@
+model,company,served_by,model_id,role
+Claude Haiku 4.5,Anthropic,anthropic,claude-haiku-4-5-20251001,
+Claude Opus 4.5,Anthropic,anthropic,claude-opus-4-5-20251101,
+Claude Opus 4.6,Anthropic,anthropic,claude-opus-4-6,council
+Claude Sonnet 4.5,Anthropic,anthropic,claude-sonnet-4-5-20250929,
+Claude Sonnet 4.6,Anthropic,anthropic,claude-sonnet-4-6,council
+DeepSeek V4 Pro,DeepSeek,openrouter,deepseek/deepseek-v4-pro-0813,council
+DeepSeek V4.1 Flash,DeepSeek,mistral,deepseek-v4-1-flash-1017,council
+Gemini 2.5 Flash,Google,google,gemini-2.5-flash,
+Gemma 4 31B,Google,ollama,gemma4:31b,
+GLM 5.2,Zhipu AI,mistral,glm-5-2,
+GPT-4.1,OpenAI,openai,gpt-4.1,
+GPT-4.1 mini,OpenAI,openai,gpt-4.1-mini,
+GPT-4o (Aug 2024),OpenAI,openai,gpt-4o-2024-08-06,
+GPT-4o mini,OpenAI,openai,gpt-4o-mini,
+GPT-5.4 nano,OpenAI,openai,gpt-5.4-nano,
+GPT-5.5,OpenAI,openai,gpt-5.5,"anchor, council"
+GPT-5.6 Luna,OpenAI,openai,gpt-5.6-luna,
+GPT-5.6 Terra,OpenAI,openai,gpt-5.6-terra,council
+GPT-6 Luna,OpenAI,openai,gpt-6-luna,
+GPT-6 Sol,OpenAI,openai,gpt-6-sol,
+Granite 4.2 8B,IBM,ollama,granite4.2:8b,
+Grok 4.3,xAI,xai,grok-4.3,
+Hermes 4 405B,Nous Research,openrouter,nousresearch/hermes-4-405b,
+Kimi K2,Moonshot AI,openrouter,moonshotai/kimi-k2-0905,
+Llama 3.1 8B,Meta,ollama,llama3.1:8b,
+Llama 3.3 70B,Meta,openrouter,meta-llama/llama-3.3-70b-instruct,
+Llama 4 Maverick,Meta,openrouter,meta-llama/llama-4-maverick,
+MiMo V2.6 Flash,Xiaomi,openrouter,xiaomi/mimo-v2.6-flash,
+MiniMax M3,MiniMax,openrouter,minimax/minimax-m3,
+Ministral 8B,Mistral AI,mistral,ministral-8b-2512,
+Mistral Large,Mistral AI,mistral,mistral-large-2512,
+Mistral Medium 3.5,Mistral AI,mistral,mistral-medium-3-5,
+Mistral Small 4,Mistral AI,mistral,mistral-small-2603,
+Nemotron 3 Ultra,NVIDIA,openrouter,nvidia/nemotron-3-ultra-550b-a55b,
+Nemotron 3.5 Lightning,NVIDIA,ollama,nemotron-3.5-lightning:latest,
+Qwen3 235B,Alibaba,openrouter,qwen/qwen3-235b-a22b-2507,
+Qwen3 30B,Alibaba,ollama,qwen3:30b-a3b-instruct-2507-q4_K_M,
+Qwen3.5 397B,Alibaba,openrouter,qwen/qwen3.5-397b-a17b,
+Qwen3.6 35B,Alibaba,ollama,qwen3.6:35b,

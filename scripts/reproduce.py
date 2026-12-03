@@ -1,0 +1,298 @@
+"""Rebuilds the paper's tables and its benchmark figure from the files in data/, and checks the tables against
+expected/tables.md, which holds them as printed in the paper.
+
+    python scripts/reproduce.py
+
+Writes out/tables.md and out/benchmark_correlations.png, and prints the size of the average context template. The
+intervals come from seeded resamples drawn in the order of the rows in data/, so they repeat exactly.
+"""
+import csv
+import itertools
+import statistics as st
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import rankdata
+
+HERE = Path(__file__).resolve().parents[1]
+DATA, OUT = HERE / "data", HERE / "out"
+SCORE_SEED, SCORE_RESAMPLES = 20261110, 2000       # a model's score interval: resampling its (run, template) units
+CORR_SEED, CORR_RESAMPLES = 20261109, 10_000       # a correlation's interval: resampling the models
+BOARDS = ["GPQA Diamond (Vals.ai)", "MMLU-Pro (Vals.ai)", "SimpleQA Verified (Epoch AI)", "LMArena, text",
+          "AA Intelligence Index", "AA Coding Index", "AA Agentic Index"]
+GAME_ROW = "Metanym Game"
+PARTS = 5                                          # a portfolio: five context templates of five parallel contexts each
+LOW = 4                                            # a low rating, for the agreement on weak parallel contexts
+MIN_VALUES = 3                                     # the common ability needs values on three benchmarks or more
+PANELS = ["GPQA Diamond (Vals.ai)", "MMLU-Pro (Vals.ai)", "LMArena, text",      # top row: the best-known benchmarks
+          "AA Coding Index", "AA Intelligence Index", "AA Agentic Index"]     # bottom row: of the others, those that agree best
+
+
+def read(name):
+    with open(DATA / name, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def number(s):
+    return float(s) if "." in s else int(s)
+
+
+def scores(ratings, roster, templates):
+    """Each model's score, the plain average of the council's ratings of its portfolios, with its 95% interval. A part
+    a portfolio does not hold gets the lowest rating the same judge gave the parts it holds: a missing parallel context
+    the lowest of its context template, a missing context template the lowest of the portfolio."""
+    size = {(t["run"], t["model"], int(t["template"])): int(t["parallel_contexts"]) for t in templates}
+    given = {}                                     # (run, judge, model) -> template -> ratings, in file order
+    for r in ratings:
+        given.setdefault((r["run"], r["judge"], r["model"]), {}).setdefault(int(r["template"]), []).append(number(r["rating"]))
+    units = {}                                     # model -> (run, template) -> ratings, the missing parts included
+    for (run, judge, model), g in given.items():
+        lowest = min(x for v in g.values() for x in v)
+        for t in range(1, PARTS + 1):
+            have, n = g.get(t, []), size.get((run, model, t), 0)   # not-a-fallback: a template the portfolio does not hold has no row and no rating
+            if len(have) != n:
+                raise ValueError(f"{judge} gave {len(have)} ratings to template {t} of {model}, run {run}, which holds {n}")
+            fill = [min(have) if have else lowest] * (PARTS - n)
+            units.setdefault(model, {}).setdefault((int(run), t), []).extend(have + fill)
+    rng = np.random.default_rng(SCORE_SEED)
+    rows = {}
+    for m, u in units.items():
+        vals = [u[k] for k in sorted(u)]
+        boot = []
+        for _ in range(SCORE_RESAMPLES):
+            flat = [x for i in rng.integers(0, len(vals), len(vals)) for x in vals[i]]
+            boot.append(sum(flat) / len(flat))
+        rows[m] = (st.mean(x for v in vals for x in v), float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5)))
+    anchor = [r["model"] for r in roster if r["role"].startswith("anchor")][0]
+    rows[anchor] = (7.0, 7.0, 7.0)                 # the anchor's portfolio counts as a seven
+    return rows
+
+
+def leaderboard(rows, roster):
+    role = {r["model"]: r["role"] for r in roster}
+    lines = ["| Rank | Model | Council | Score [95% CI] |", "|---|---|:--:|---:|"]
+    shown = {m: float(f"{rows[m][0]:.2f}") for m in rows}                # the score as printed
+    # models with the same printed score share a rank, the narrower interval first
+    for m in sorted(rows, key=lambda m: (-shown[m], rows[m][2] - rows[m][1])):
+        s, lo, hi = rows[m]
+        i = 1 + sum(x > shown[m] for x in shown.values())
+        lines.append(f"| {i} | {m} | {role.get(m) or '—'} | {s:.2f} [{lo:.2f}, {hi:.2f}] |")
+    return "\n".join(lines)
+
+
+def _pearson(x, y):
+    xc, yc = x - x.mean(-1, keepdims=True), y - y.mean(-1, keepdims=True)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return (xc * yc).sum(-1) / np.sqrt((xc ** 2).sum(-1) * (yc ** 2).sum(-1))
+
+
+def _spearman(x, y):
+    return _pearson(rankdata(x, axis=-1), rankdata(y, axis=-1))
+
+
+def _interval(v):
+    v = v[np.isfinite(v)]
+    return float(np.percentile(v, 2.5)), float(np.percentile(v, 97.5))
+
+
+def correlation(x, y):
+    """Pearson r and Spearman rho with 95% intervals from resampling the models."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    i = np.random.default_rng(CORR_SEED).integers(0, len(x), (CORR_RESAMPLES, len(x)))
+    return {"n": len(x), "r": float(_pearson(x, y)), "r_ci": _interval(_pearson(x[i], y[i])),
+            "rho": float(_spearman(x, y)), "rho_ci": _interval(_spearman(x[i], y[i]))}
+
+
+def public_values(benchmarks, releases):
+    vals = {}                                      # benchmark -> model -> value, in file order
+    for b in benchmarks:
+        vals.setdefault(b["benchmark"], {})[b["model"]] = float(b["value"])
+    month = lambda d: (int(d[:4]) - 2024) * 12 + int(d[5:7]) - 1  # noqa: E731  (months since January 2024)
+    vals["Release month"] = {r["model"]: month(r["release_date"]) for r in releases}
+    return vals
+
+
+def benchmark_table(rows, vals):
+    corr = {b: correlation([rows[m][0] for m in v], list(v.values())) for b, v in vals.items()}
+    lines = ["| Benchmark | Models | Pearson r [95% CI] | Spearman ρ [95% CI] |", "|---|---:|---:|---:|"]
+    for b in sorted(BOARDS + ["Release month"], key=lambda b: -corr[b]["r"]):    # the highest Pearson r at the top
+        c = corr[b]
+        lines.append(f"| {b} | {c['n']} | {c['r']:.2f} [{c['r_ci'][0]:.2f}, {c['r_ci'][1]:.2f}] | "
+                     f"{c['rho']:.2f} [{c['rho_ci'][0]:.2f}, {c['rho_ci'][1]:.2f}] |")
+    return "\n".join(lines), corr
+
+
+def common_ability(vals, pool):
+    """One common ability per model from the benchmarks in `pool`: each benchmark standardized over the models it lists,
+    then the first principal component of the table fitted to the values listed (Ruan et al., 2024): each benchmark its
+    own offset and scale, each model one ability, fitted by turns until nothing changes. Only models with values on three
+    of the benchmarks or more get a common ability."""
+    n = {}
+    for b in pool:
+        for m in vals[b]:
+            n[m] = n.get(m, 0) + 1
+    ms = sorted(m for m in n if n[m] >= MIN_VALUES)
+    Z = np.full((len(ms), len(pool)), np.nan)
+    for j, b in enumerate(pool):
+        v = np.array(list(vals[b].values()))
+        for i, m in enumerate(ms):
+            if m in vals[b]:
+                Z[i, j] = (vals[b][m] - v.mean()) / v.std()
+    seen = ~np.isnan(Z)
+    start = th = np.nanmean(Z, axis=1)                 # start from the average of the standardized values
+    th = (th - th.mean()) / th.std()
+    for _ in range(10_000):
+        a, s = np.empty(len(pool)), np.empty(len(pool))
+        for j in range(len(pool)):
+            s[j], a[j] = np.polyfit(th[seen[:, j]], Z[seen[:, j], j], 1)
+        new = np.nansum(s * (Z - a), axis=1) / (seen * s ** 2).sum(axis=1)
+        new = (new - new.mean()) / new.std()
+        done = np.abs(new - th).max() < 1e-12
+        th = new
+        if done:
+            break
+    else:
+        raise RuntimeError("the common ability did not settle")
+    assert _pearson(th, start) > 0                     # the ability runs the same way as the benchmarks
+    return dict(zip(ms, th))
+
+
+def pooled_table(rows, vals):
+    """Every benchmark against the common ability of the other benchmarks; the game and the release month against the
+    common ability of all seven, never part of it."""
+    game = {m: rows[m][0] for m in rows}
+    corr = {}
+    for name in BOARDS + [GAME_ROW, "Release month"]:
+        ability = common_ability(vals, [b for b in BOARDS if b != name])
+        x = game if name == GAME_ROW else vals[name]
+        keys = [m for m in ability if m in x]
+        corr[name] = correlation([x[m] for m in keys], [ability[m] for m in keys])
+    lines = ["| Measure | Models | Pearson r [95% CI] | Spearman ρ [95% CI] |", "|---|---:|---:|---:|"]
+    for b in sorted(corr, key=lambda b: -corr[b]["r"]):                         # the highest Pearson r at the top
+        c = corr[b]
+        lines.append(f"| {'**' + b + '**' if b == GAME_ROW else b} | {c['n']} | {c['r']:.2f} [{c['r_ci'][0]:.2f}, {c['r_ci'][1]:.2f}] | "
+                     f"{c['rho']:.2f} [{c['rho_ci'][0]:.2f}, {c['rho_ci'][1]:.2f}] |")
+    return "\n".join(lines)
+
+
+def agreement_table(ratings, roster):
+    """How far the judges agree, from the ratings alone (Appendix B): two halves of the council with no judge in common,
+    one judge per company in each, scoring the models by themselves; two judges on the parallel contexts both rated, within
+    one model's portfolios and across all; Krippendorff's alpha; and how often a low rating is shared."""
+    company = {r["model"]: r["company"] for r in roster}
+    judges = sorted({r["judge"] for r in ratings})
+    text = {}                                      # (run, model, template, parallel context) -> judge -> rating
+    for r in ratings:
+        text.setdefault((r["run"], r["model"], r["template"], r["parallel_context"]), {})[r["judge"]] = number(r["rating"])
+    across, within, shared, base = [], [], [], []
+    for a, b in itertools.combinations(judges, 2):
+        keys = [k for k, v in text.items() if a in v and b in v]
+        x, y = np.array([text[k][a] for k in keys], float), np.array([text[k][b] for k in keys], float)
+        across.append(float(_pearson(x, y)))
+        per = []
+        for m in sorted({k[1] for k in keys}):
+            i = np.array([k[1] == m for k in keys])
+            if i.sum() > 10 and x[i].std() > 0 and y[i].std() > 0:
+                per.append(float(_pearson(x[i], y[i])))
+        within.append(float(np.mean(per)))
+        for u, v in ((x, y), (y, x)):              # one judge rates it low: how often does the other?
+            if (u <= LOW).sum() >= 10:
+                shared.append(float((v[u <= LOW] <= LOW).mean()))
+                base.append(float((v <= LOW).mean()))
+    vals = [np.array(list(v.values()), float) for v in text.values() if len(v) >= 2]
+    allv = np.concatenate(vals)
+    n = len(allv)
+    observed = sum(((v[:, None] - v[None, :]) ** 2).sum() / (len(v) - 1) for v in vals) / n
+    alpha = 1 - observed / (2 * allv.var() * n / (n - 1))   # Krippendorff's alpha, interval metric
+    by = {}
+    for j in judges:
+        by.setdefault(company[j], []).append(j)
+    halves = []
+    for pick in itertools.product(*[by[c] for c in sorted(by)]):
+        h1 = set(pick)
+        if min(h1) > min(set(judges) - h1):
+            continue                               # each split once
+        s = ({}, {})
+        for r in ratings:
+            s[r["judge"] not in h1].setdefault(r["model"], []).append(number(r["rating"]))
+        ms = [m for m in s[0] if m in s[1]]
+        x, y = np.array([st.mean(s[0][m]) for m in ms]), np.array([st.mean(s[1][m]) for m in ms])
+        halves.append((float(_pearson(x, y)), float(_spearman(x, y))))
+    r_, rho = [h[0] for h in halves], [h[1] for h in halves]
+    lines = ["| Agreement among the judges | Value |", "|---|---:|",
+             f"| Two halves of the council, the models' scores: Pearson r, mean of the {len(halves)} splits (lowest) | {np.mean(r_):.2f} ({min(r_):.2f}) |",
+             f"| Two halves of the council, the models' scores: Spearman ρ, mean of the {len(halves)} splits (lowest) | {np.mean(rho):.2f} ({min(rho):.2f}) |",
+             f"| Two judges on one model's parallel contexts: Pearson r, mean over pairs (range) | {np.mean(within):.2f} ({min(within):.2f}–{max(within):.2f}) |",
+             f"| Two judges on all parallel contexts: Pearson r, mean over pairs (range) | {np.mean(across):.2f} ({min(across):.2f}–{max(across):.2f}) |",
+             f"| All judges on all parallel contexts: Krippendorff's α, interval | {alpha:.2f} |",
+             f"| A rating of {LOW} or lower: another judge gives one too (base rate) | {np.mean(shared):.0%} ({np.mean(base):.0%}) |"]
+    return "\n".join(lines)
+
+
+def roster_table(roster):
+    lines = ["| Model | Company | Served by | Model id |", "|---|---|---|---|"]
+    for r in sorted(roster, key=lambda r: (r["company"], r["model"])):
+        lines.append(f"| {r['model']} | {r['company']} | {r['served_by']} | `{r['model_id']}` |")
+    return "\n".join(lines)
+
+
+def figure(rows, vals, corr, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
+    BLUE, INK, INK2, GRID, BAR = "#2a78d6", "#0b0b0b", "#52514e", "#e4e3df", "#6aa0e2"   # BAR: the dots' blue, a third of the way to white
+    plt.rcParams.update({"font.size": 8, "axes.edgecolor": INK2, "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2})
+    fig, axes = plt.subplots(2, 3, figsize=(5.5, 4.6), sharey=True)
+    for ax, b in zip(axes.flat, PANELS):
+        ms = list(vals[b])
+        y = np.array([rows[m][0] for m in ms]); x = np.array([vals[b][m] for m in ms])
+        err = np.array([[rows[m][0] - rows[m][1] for m in ms], [rows[m][2] - rows[m][0] for m in ms]])
+        ax.grid(True, color=GRID, lw=0.6); ax.set_axisbelow(True)
+        for s in ("top", "right"):
+            ax.spines[s].set_visible(False)
+        a, c0 = np.polyfit(x, y, 1); xs = np.array([x.min(), x.max()]); ax.plot(xs, a * xs + c0, color=INK2, lw=1, zorder=1)
+        ax.errorbar(x, y, yerr=err, fmt="none", ecolor=BAR, elinewidth=1.3, capsize=0, zorder=2)
+        ax.scatter(x, y, s=16, color=BLUE, edgecolor="white", linewidth=0.6, zorder=3)
+        ax.set_title(b, fontsize=8.5, color=INK, loc="left", pad=14)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 5, 10]))
+        ax.text(0, 1.015, f"r {corr[b]['r']:.2f}   ρ {corr[b]['rho']:.2f}   n {corr[b]['n']}", transform=ax.transAxes, fontsize=8, color=INK2, va="bottom")
+        ax.set_ylim(2.2, 7.6)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("score in the game")
+    h1 = plt.Line2D([], [], ls="", marker="o", ms=5, color=BLUE, markeredgecolor="white", label="model")
+    h2 = plt.Line2D([], [], color=INK2, lw=1, label="straight-line fit")
+    h3 = plt.Line2D([], [], color=BAR, lw=1.3, label="95% interval of the score")
+    fig.legend(handles=[h1, h2, h3], loc="lower center", ncol=3, frameon=False, fontsize=8, bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle("Metanym Game score against six public benchmarks", x=0.01, ha="left", fontsize=10, fontweight="bold", color=INK)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.savefig(path, dpi=300, facecolor="white", metadata={"Software": None})
+
+
+def main():
+    ratings, roster, templates = read("ratings.csv"), read("roster.csv"), read("templates.csv")
+    rows = scores(ratings, roster, templates)
+    vals = public_values(read("benchmarks.csv"), read("releases.csv"))
+    bench, corr = benchmark_table(rows, vals)
+    tables = "\n\n".join([f"### leaderboard\n\n{leaderboard(rows, roster)}", f"### benchmarks\n\n{bench}",
+                          f"### pooled\n\n{pooled_table(rows, vals)}",
+                          f"### roster\n\n{roster_table(roster)}",
+                          f"### agreement\n\n{agreement_table(ratings, roster)}"]) + "\n"
+    OUT.mkdir(exist_ok=True)
+    (OUT / "tables.md").write_text(tables)
+    figure(rows, vals, corr, OUT / "benchmark_correlations.png")
+    reasoning = sum(1 for p in read("portfolios.csv") if p["reasoning_tokens"] not in ("", "0"))
+    print(f"{len(ratings)} ratings, {len(rows)} rows on the leaderboard; portfolios whose reply reports reasoning tokens: {reasoning}")
+    print(f"{len(templates)} context templates; the average has {st.mean(int(t['words']) for t in templates):.1f} words "
+          f"and {st.mean(int(t['slots']) for t in templates):.1f} slots")
+    expected = (HERE / "expected/tables.md").read_text()
+    if tables != expected:
+        import difflib
+        sys.stdout.writelines(difflib.unified_diff(expected.splitlines(True), tables.splitlines(True), "expected/tables.md", "out/tables.md"))
+        sys.exit("The tables differ from the paper.")
+    print("Every table matches the paper. Written: out/tables.md, out/benchmark_correlations.png")
+
+
+if __name__ == "__main__":
+    main()

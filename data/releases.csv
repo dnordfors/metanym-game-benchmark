@@ -1,0 +1,39 @@
+model,release_date,source,url,date_read
+Claude Haiku 4.5,2025-10-15,"Anthropic news, published Oct 15, 2025",https://www.anthropic.com/news/claude-haiku-4-5,2026-11-09
+Claude Opus 4.5,2025-11-24,"Anthropic news, published Nov 24, 2025",https://www.anthropic.com/news/claude-opus-4-5,2026-11-09
+Claude Opus 4.6,2026-02-05,"Anthropic news, published February 5, 2026",https://www.anthropic.com/news/claude-opus-4-6,2026-11-09
+Claude Sonnet 4.5,2025-09-29,"Anthropic news, published Sep 29, 2025",https://www.anthropic.com/news/claude-sonnet-4-5,2026-11-09
+Claude Sonnet 4.6,2026-02-17,"Anthropic news, published Feb 17, 2026",https://www.anthropic.com/news/claude-sonnet-4-6,2026-11-09
+DeepSeek V4 Pro,2026-08-13,DeepSeek's Hugging Face repository created 2026-08-13 (HF API createdAt); the snapshot stamp 0813,https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813,2026-11-09
+DeepSeek V4.1 Flash,2026-10-17,DeepSeek's Hugging Face repository created 2026-10-17; the snapshot stamp 1017,https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017,2026-11-09
+Gemini 2.5 Flash,2025-06-17,"Google blog, June 17, 2025: 2.5 Flash 'stable and generally available'",https://blog.google/products/gemini/gemini-2-5-model-family-expands/,2026-11-09
+Gemma 4 31B,2026-04-02,"Google blog 'Gemma 4', page dated Apr 02, 2026",https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/,2026-11-09
+GLM 5.2,2026-06-16,Z.ai's Hugging Face repository created 2026-06-16 (the card's blog post is dated Jun 17),https://huggingface.co/zai-org/GLM-5.2,2026-11-09
+GPT-4.1,2025-04-14,"OpenAI post 'Introducing GPT-4.1 in the API', page dated April 14, 2025",https://openai.com/index/gpt-4-1/,2026-11-09
+GPT-4.1 mini,2025-04-14,as gpt-4.1,https://openai.com/index/gpt-4-1/,2026-11-09
+GPT-4o (Aug 2024),2024-08-06,"OpenAI post 'Introducing Structured Outputs in the API', page dated August 6, 2024, names gpt-4o-2024-08-06",https://openai.com/index/introducing-structured-outputs-in-the-api/,2026-11-09
+GPT-4o mini,2024-07-18,"OpenAI post 'GPT-4o mini', page dated July 18, 2024",https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/,2026-11-09
+GPT-5.4 nano,2026-03-17,"OpenAI post 'Introducing GPT-5.4 mini and nano', page dated March 17, 2026",https://openai.com/index/introducing-gpt-5-4-mini-and-nano/,2026-11-09
+GPT-5.6 Luna,2026-07-09,"OpenAI post 'GPT-5.6', page dated July 9, 2026",https://openai.com/index/gpt-5-6/,2026-11-09
+GPT-5.6 Terra,2026-07-09,"OpenAI post 'GPT-5.6', page dated July 9, 2026",https://openai.com/index/gpt-5-6/,2026-11-09
+GPT-6 Luna,2026-09-22,as gpt-6-sol,https://openai.com/index/introducing-gpt-6-sol-and-luna/,2026-11-09
+GPT-6 Sol,2026-09-22,"OpenAI post 'Introducing GPT-6 Sol and Luna' (undated on the page; 'Update on September 29, 2026'); day from Epoch AI's version release date and OpenRouter's listing date",https://openai.com/index/introducing-gpt-6-sol-and-luna/,2026-11-09
+Granite 4.2 8B,2026-08-25,"IBM's Hugging Face model card: release date August 25, 2026",https://huggingface.co/ibm-granite/granite-4.2-8b,2026-11-09
+Grok 4.3,2026-04-17,no xAI announcement page found (docs.x.ai lists grok-4.3 without a date); Epoch AI's version release date 2026-04-17; OpenRouter listed it 2026-04-30,https://epoch.ai/data/benchmarks.csv,2026-11-09
+Hermes 4 405B,2025-08-25,"Nous Research's Hugging Face card: technical report published Aug 25, 2025 (repository created 2025-08-06)",https://huggingface.co/NousResearch/Hermes-4-405B,2026-11-09
+Kimi K2,2025-09-03,Moonshot's Hugging Face repository created 2025-09-03; the snapshot stamp 0905,https://huggingface.co/moonshotai/Kimi-K2-Instruct-0905,2026-11-09
+Llama 3.1 8B,2024-07-23,"Meta blog 'Introducing Llama 3.1', July 23, 2024",https://ai.meta.com/blog/meta-llama-3-1/,2026-11-09
+Llama 3.3 70B,2024-12-06,"Meta's model card: '70B Instruct: December 6, 2024'",https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md,2026-11-09
+Llama 4 Maverick,2025-04-05,"Meta blog 'The Llama 4 herd', April 5, 2025",https://ai.meta.com/blog/llama-4-multimodal-intelligence/,2026-11-09
+MiMo V2.6 Flash,2026-09-21,Xiaomi's Hugging Face repository MiMo-V2.6-Flash-RL created 2026-09-21,https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL,2026-11-09
+MiniMax M3,2026-06-01,"MiniMax blog, dated 2026-06-01: 'MiniMax M3 is officially released today'",https://www.minimax.io/blog/minimax-m3,2026-11-09
+Ministral 8B,2025-12-02,"Mistral news 'Mistral 3', December 2, 2025 (Ministral 3 family, ministral-8b-2512)",https://mistral.ai/news/mistral-3,2026-11-09
+Mistral Large,2025-12-02,"Mistral news 'Mistral 3', December 2, 2025 (Mistral Large 3, mistral-large-2512)",https://mistral.ai/news/mistral-3,2026-11-09
+Mistral Medium 3.5,2026-05-22,"Mistral news post announcing Mistral Medium 3.5, page dated May 22, 2026",https://mistral.ai/news/vibe-remote-agents-mistral-medium-3-5,2026-11-09
+Mistral Small 4,2026-03-16,"Mistral news 'Mistral Small 4', March 16, 2026 (mistral-small-2603)",https://mistral.ai/news/mistral-small-4,2026-11-09
+Nemotron 3 Ultra,2026-06-04,"NVIDIA developer blog, Jun 04, 2026",https://developer.nvidia.com/blog/nvidia-nemotron-3-ultra-powers-faster-more-efficient-reasoning-for-long-running-agents/,2026-11-09
+Nemotron 3.5 Lightning,2026-08-11,"NVIDIA's Hugging Face model card: release date August 11, 2026",https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16,2026-11-09
+Qwen3 235B,2025-07-21,Qwen's Hugging Face repository created 2025-07-21; the stamp 2507,https://huggingface.co/Qwen/Qwen3-235B-A22B-Instruct-2507,2026-11-09
+Qwen3 30B,2025-07-28,Qwen's Hugging Face repository created 2025-07-28; the stamp 2507,https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507,2026-11-09
+Qwen3.5 397B,2026-02-16,Qwen's Hugging Face repository created 2026-02-16; the card cites February 2026,https://huggingface.co/Qwen/Qwen3.5-397B-A17B,2026-11-09
+Qwen3.6 35B,2026-04-15,Qwen's Hugging Face repository created 2026-04-15; the card cites April 2026,https://huggingface.co/Qwen/Qwen3.6-35B-A3B,2026-11-09

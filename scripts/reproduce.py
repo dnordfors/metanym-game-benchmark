@@ -310,7 +310,7 @@ def own_company_figure(rows, path):
             ax.text(max(r["difference"], 0) + 0.04, y, "one model", va="center", fontsize=7, color=INK2)
     ax.axvline(0, color=INK, linewidth=0.8)
     ax.set_yticks(range(len(rows)), [f"{r['judge']} ({r['company']})" for r in rows], fontsize=8, color=INK)
-    ax.set_xlabel("own company's models rated higher, points", fontsize=8, color=INK)
+    ax.set_xlabel("own company's models rated higher, rating points (scale 1–10)", fontsize=8, color=INK)
     ax.tick_params(axis="x", labelsize=8, colors=INK2, length=0)
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", color=GRID, linewidth=0.6)

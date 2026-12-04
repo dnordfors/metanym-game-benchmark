@@ -306,36 +306,33 @@ def own_company(ratings, roster):
     return found
 
 def own_company_figure(full, without, roster, path):
-    """The top ten rated models side by side: each model's score from all judges and from the judges outside its company,
-    as horizontal bars with their 95% intervals, which resample the model's context templates."""
+    """Two leaderboards side by side, the top ten rated models of each: scored by all judges, and by the judges outside each
+    model's company; horizontal bars with 95% intervals, which resample the model's context templates."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    BLUE, LIGHT, INK, INK2, GRID = "#2a78d6", "#9cc1ee", "#0b0b0b", "#52514e", "#e4e3df"
+    BLUE, INK, INK2, GRID = "#2a78d6", "#0b0b0b", "#52514e", "#e4e3df"
     anchor = [r["model"] for r in roster if r["role"].startswith("anchor")][0]
-    top = [m for m in sorted(full, key=lambda m: -full[m][0]) if m != anchor][:10]
-    fig, ax = plt.subplots(figsize=(5.5, 4.2), dpi=200)
-    for k, m in enumerate(top):
-        for off, rows, colour in ((-0.19, full, BLUE), (0.19, without, LIGHT)):
-            y = k + off
-            ax.barh(y, rows[m][0], height=0.36, color=colour, linewidth=0)
-            ax.plot(rows[m][1:], [y, y], color=INK, linewidth=1)
+    fig, axes = plt.subplots(1, 2, figsize=(5.5, 3.0), dpi=200, sharex=True)
+    for ax, rows, title in ((axes[0], full, "All judges"), (axes[1], without, "Without its own company's judges")):
+        top = [m for m in sorted(rows, key=lambda m: -rows[m][0]) if m != anchor][:10]
+        for y, m in enumerate(top):
+            ax.barh(y, rows[m][0], height=0.6, color=BLUE, linewidth=0)
+            ax.plot(rows[m][1:], [y, y], color=INK, linewidth=0.9)
             for x in rows[m][1:]:
-                ax.plot([x, x], [y - 0.1, y + 0.1], color=INK, linewidth=1)
-    ax.set_yticks(range(len(top)), top, fontsize=8, color=INK)
-    ax.invert_yaxis()
-    ax.set_xlim(5.5, 7.6)
-    ax.set_xlabel("score (the axis starts at 5.5)", fontsize=8, color=INK)
-    ax.tick_params(axis="x", labelsize=8, colors=INK2, length=0)
-    ax.tick_params(axis="y", length=0)
-    ax.grid(axis="x", color=GRID, linewidth=0.6)
-    ax.set_axisbelow(True)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    ax.spines["bottom"].set_color(GRID)
-    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=LIGHT)],
-              labels=["all judges", "without its own company's judges"], loc="lower center", bbox_to_anchor=(0.4, 1.0),
-              ncol=2, frameon=False, fontsize=8)
+                ax.plot([x, x], [y - 0.15, y + 0.15], color=INK, linewidth=0.9)
+        ax.set_yticks(range(len(top)), top, fontsize=7, color=INK)
+        ax.invert_yaxis()
+        ax.set_title(title, fontsize=8, color=INK)
+        ax.set_xlim(5.5, 7.5)
+        ax.tick_params(axis="x", labelsize=7, colors=INK2, length=0)
+        ax.tick_params(axis="y", length=0)
+        ax.grid(axis="x", color=GRID, linewidth=0.6)
+        ax.set_axisbelow(True)
+        for side in ("top", "right", "left"):
+            ax.spines[side].set_visible(False)
+        ax.spines["bottom"].set_color(GRID)
+    fig.supxlabel("score (the axis starts at 5.5)", fontsize=7, color=INK)
     fig.tight_layout()
     fig.savefig(path, metadata={"Software": None})
     plt.close(fig)

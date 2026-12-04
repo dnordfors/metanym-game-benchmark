@@ -279,9 +279,10 @@ def uncertainty(ratings, roster, templates):
     for (run, judge, model), g in given.items():
         lowest = min(x for v in g.values() for x in v)
         for t in range(1, PARTS + 1):
-            have, n = g.get(t, []), size.get((run, model, t), 0)
+            have, n = g.get(t, []), size.get((run, model, t), 0)   # not-a-fallback: a template the portfolio does not hold has no row and no rating
             cells.setdefault(model, {}).setdefault((int(run), t), {})[judge] = st.mean(have + [min(have) if have else lowest] * (PARTS - n))
-    table = {m: np.array([[u[k].get(j, np.nan) for j in judges] for k in sorted(u)]) for m, u in cells.items()}
+    table = {m: np.array([[u[k].get(j, np.nan) for j in judges] for k in sorted(u)])   # not-a-fallback: a judge never rates its own model; that column is dropped below
+             for m, u in cells.items()}
     dev = {j: [] for j in judges}                  # a judge's deviation from the other judges on the same template
     for a in table.values():
         mu = np.nanmean(a, 1)

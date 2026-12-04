@@ -363,7 +363,7 @@ def own_company_figure(full, without, roster, path):
     BLUE, INK, INK2, GRID = "#2a78d6", "#0b0b0b", "#52514e", "#e4e3df"
     anchor = [r["model"] for r in roster if r["role"].startswith("anchor")][0]
     top = sorted(full, key=lambda m: -full[m][0])[:10]
-    fig, axes = plt.subplots(1, 2, figsize=(5.5, 3.0), dpi=200, sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(5.5, 2.4), dpi=200, sharex=True, sharey=True)
     for ax, rows, title in ((axes[0], full, "All judges"), (axes[1], without, "Without its own company's judges")):
         for y, m in enumerate(top):
             ax.barh(y, rows[m][0], height=0.6, color=BLUE, linewidth=0)
@@ -383,7 +383,6 @@ def own_company_figure(full, without, roster, path):
         ax.spines["bottom"].set_color(GRID)
     axes[0].set_yticks(range(len(top)), [f"{m} (anchor)" if m == anchor else m for m in top], fontsize=7, color=INK)
     axes[0].invert_yaxis()
-    fig.supxlabel("score (the axis starts at 5.5)", fontsize=7, color=INK)
     fig.tight_layout()
     fig.savefig(path, metadata={"Software": None})
     plt.close(fig)

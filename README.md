@@ -1,6 +1,6 @@
 # The Metanym Game: data and code for the tables
 
-The files here rebuild the paper's tables, its benchmark figure and its own-company figure, and check the tables against the paper.
+The files here rebuild the paper's tables and its benchmark figure, and check the tables against the paper.
 
 ## Run
 
@@ -9,8 +9,8 @@ bash reproduce.sh
 ```
 
 It needs Python 3.10 with numpy, scipy and matplotlib (`environment.yml`), makes no calls to any model, and takes a
-few seconds. It writes `out/tables.md`, `out/benchmark_correlations.png` and `out/own_company.png`, prints the size of the average context
-template, and ends with "Every table matches the paper."
+few seconds. It writes `out/tables.md` and `out/benchmark_correlations.png`, prints the size of the average context
+template and the own-company preference of the paper's section 5, and ends with "Every table matches the paper."
 
 ## Files
 

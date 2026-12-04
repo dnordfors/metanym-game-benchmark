@@ -286,29 +286,38 @@ def own_company(ratings, roster):
         found[c] = [(point[k], float(np.percentile(boot[:, k], 2.5)), float(np.percentile(boot[:, k], 97.5))) for k in range(3)]
     return found
 
-def columns_rho(full, without, top):
-    """Spearman's rho between the two columns of the own-company figure, the top ten scored by all judges and without each
-    model's own company's judges, with a 95% interval from resampling the ten models."""
-    x, y = np.array([full[m][0] for m in top]), np.array([without[m][0] for m in top])
-    i = np.random.default_rng(CORR_SEED).integers(0, len(top), (CORR_RESAMPLES, len(top)))
-    lo, hi = _interval(_spearman(x[i], y[i]))
-    return float(_spearman(x, y)), lo, hi
+YLGNBU = [(255, 255, 217), (237, 248, 177), (199, 233, 180), (127, 205, 187), (65, 182, 196), (29, 145, 192), (34, 94, 168),
+          (37, 52, 148), (8, 29, 88)]                # the colours of the paper's leaderboard (Table 1), from 0 to 10
+
+
+def heat(score):
+    """A score's colour in the leaderboard's heat scale, 0 to 10."""
+    t = min(max(score / 10.0, 0.0), 1.0) * (len(YLGNBU) - 1)
+    i = min(int(t), len(YLGNBU) - 2)
+    return tuple((YLGNBU[i][k] + (t - i) * (YLGNBU[i + 1][k] - YLGNBU[i][k])) / 255 for k in range(3))
+
+def columns_r(full, without, top):
+    """Pearson's r between the two columns of the own-company figure, the top ten scored by all judges and without each
+    model's own company's judges, with a 95% interval from resampling the ten models (`correlation`)."""
+    c = correlation([full[m][0] for m in top], [without[m][0] for m in top])
+    return c["r"], c["r_ci"][0], c["r_ci"][1]
 
 def own_company_figure(full, without, roster, path):
     """The top ten of the leaderboard side by side, in the order of the full leaderboard: scored by all judges, and by the
-    judges outside each model's company; horizontal bars with 95% intervals, which resample the model's context templates.
-    The anchor counts as a seven in both and has no interval."""
+    judges outside each model's company; horizontal bars in the leaderboard's heat colours with 95% intervals, which resample
+    the model's context templates, and Pearson's r between the two columns. The anchor counts as a seven in both and has no
+    interval."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    BLUE, INK, INK2, GRID = "#2a78d6", "#0b0b0b", "#52514e", "#e4e3df"
+    INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
     anchor = [r["model"] for r in roster if r["role"].startswith("anchor")][0]
     top = sorted(full, key=lambda m: -full[m][0])[:10]
-    rho, lo, hi = columns_rho(full, without, top)
+    r, lo, hi = columns_r(full, without, top)
     fig, axes = plt.subplots(1, 2, figsize=(5.5, 2.4), dpi=200, sharex=True, sharey=True)
     for ax, rows, title in ((axes[0], full, "All judges"), (axes[1], without, "Without its own company's judges")):
         for y, m in enumerate(top):
-            ax.barh(y, rows[m][0], height=0.6, color=BLUE, linewidth=0)
+            ax.barh(y, rows[m][0], height=0.6, color=heat(rows[m][0]), linewidth=0)
             if m == anchor:
                 continue                           # the anchor is not rated: no interval
             ax.plot(rows[m][1:], [y, y], color=INK, linewidth=0.9)
@@ -323,7 +332,8 @@ def own_company_figure(full, without, roster, path):
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         ax.spines["bottom"].set_color(GRID)
-    fig.text(0.5, 0.005, f"Spearman ρ between the two columns {rho:.2f} [{lo:.2f}, {hi:.2f}]", ha="center", va="bottom", fontsize=7, color=INK)
+    fig.suptitle("Top-10 leaderboard", fontsize=9, fontweight="bold", color=INK)
+    fig.text(0.5, 0.005, f"Pearson r = {r:.2f} [{lo:.2f}, {hi:.2f}]", ha="center", va="bottom", fontsize=7, color=INK)
     axes[0].set_yticks(range(len(top)), [f"{m} (anchor)" if m == anchor else m for m in top], fontsize=7, color=INK)
     axes[0].invert_yaxis()
     fig.tight_layout(rect=(0, 0.06, 1, 1))
@@ -385,8 +395,8 @@ def main():
     company = {r["model"]: r["company"] for r in roster}
     without = scores([r for r in ratings if company[r["judge"]] != company[r["model"]]], roster, templates)
     own_company_figure(rows, without, roster, OUT / "own_company.png")
-    rho = columns_rho(rows, without, sorted(rows, key=lambda m: -rows[m][0])[:10])
-    print(f"Own-company figure: Spearman rho between the two columns {rho[0]:.2f} [{rho[1]:.2f}, {rho[2]:.2f}]")
+    cr = columns_r(rows, without, sorted(rows, key=lambda m: -rows[m][0])[:10])
+    print(f"Own-company figure: Pearson r between the two columns {cr[0]:.2f} [{cr[1]:.2f}, {cr[2]:.2f}]")
     place = lambda board: {m: k + 1 for k, m in enumerate(sorted(board, key=lambda m: -board[m][0]))}   # noqa: E731
     before, after = place(rows), place(without)
     move = max(abs(without[m][0] - rows[m][0]) for m in rows)

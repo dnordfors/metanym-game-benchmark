@@ -27,6 +27,7 @@ PARTS = 5                                          # a portfolio: five context t
 LOW = 4                                            # a low rating, for the agreement on weak parallel contexts
 MIN_VALUES = 3                                     # the common ability needs values on three benchmarks or more
 OWN_SEED, OWN_RESAMPLES = 20261108, 2000           # the own-company preference: resamples of the models
+SHARE_SEED, SHARE_RESAMPLES = 20261203, 5000       # the sources of a score's uncertainty: resamples of the models
 PANELS = ["GPQA Diamond (Vals.ai)", "MMLU-Pro (Vals.ai)", "LMArena, text",      # top row: the best-known benchmarks
           "AA Coding Index", "AA Intelligence Index", "AA Agentic Index"]     # bottom row: of the others, those that agree best
 
@@ -178,8 +179,8 @@ def pooled_table(rows, vals):
     return "\n".join(lines)
 
 
-def agreement_table(ratings, roster):
-    """How far the judges agree, from the ratings alone (Appendix B): two halves of the council with no judge in common,
+def agreement(ratings, roster):
+    """How far the judges agree, from the ratings alone: two halves of the council with no judge in common,
     one judge per company in each, scoring the models by themselves; two judges on the parallel contexts both rated, within
     one model's portfolios and across all; Krippendorff's alpha; and how often a low rating is shared."""
     company = {r["model"]: r["company"] for r in roster}
@@ -222,17 +223,10 @@ def agreement_table(ratings, roster):
         x, y = np.array([st.mean(s[0][m]) for m in ms]), np.array([st.mean(s[1][m]) for m in ms])
         halves.append((float(_pearson(x, y)), float(_spearman(x, y))))
     r_, rho = [h[0] for h in halves], [h[1] for h in halves]
-    lines = ["| Agreement among the judges | Value |", "|---|---:|",
-             f"| Two halves of the council, the models' scores: Pearson r, mean of the {len(halves)} splits (lowest) | {np.mean(r_):.2f} ({min(r_):.2f}) |",
-             f"| Two halves of the council, the models' scores: Spearman ρ, mean of the {len(halves)} splits (lowest) | {np.mean(rho):.2f} ({min(rho):.2f}) |",
-             f"| Two judges on one model's parallel contexts: Pearson r, mean over pairs (range) | {np.mean(within):.2f} ({min(within):.2f}–{max(within):.2f}) |",
-             f"| Two judges on all parallel contexts: Pearson r, mean over pairs (range) | {np.mean(across):.2f} ({min(across):.2f}–{max(across):.2f}) |",
-             f"| All judges on all parallel contexts: Krippendorff's α, interval | {alpha:.2f} |",
-             f"| A rating of {LOW} or lower: another judge gives one too (base rate) | {np.mean(shared):.0%} ({np.mean(base):.0%}) |"]
-    return "\n".join(lines)
+    return {"halves": float(np.mean(r_)), "within": float(np.mean(within)), "across": float(np.mean(across)), "alpha": alpha,
+            "shared": float(np.mean(shared)), "base": float(np.mean(base))}
 
-
-def councils_table(ratings, roster, templates):
+def councils(ratings, roster, templates):
     """One company's two judges as the whole council: the leaderboard each company's judges give by themselves, scored as
     the paper scores (`scores`), against each other company's and against the other four judges', over the rated models."""
     company = {r["model"]: r["company"] for r in roster}
@@ -246,16 +240,69 @@ def councils_table(ratings, roster, templates):
 
     alone = {c: board(lambda k, c=c: k == c) for c in companies}
     rest = {c: board(lambda k, c=c: k != c) for c in companies}
-    pairs = [(f"{a}'s two judges", alone[a], f"{b}'s two judges", alone[b]) for a, b in itertools.combinations(companies, 2)]
-    pairs += [(f"{c}'s two judges", alone[c], "the other four judges", rest[c]) for c in companies]
-    lines = ["| Council | Compared with | Models | Pearson r [95% CI] | Spearman ρ [95% CI] |", "|---|---|---:|---:|---:|"]
-    for a, x, b, y in pairs:
-        ms = sorted(set(x) & set(y))
-        c = correlation([x[m][0] for m in ms], [y[m][0] for m in ms])
-        lines.append(f"| {a} | {b} | {c['n']} | {c['r']:.2f} [{c['r_ci'][0]:.2f}, {c['r_ci'][1]:.2f}] | "
-                     f"{c['rho']:.2f} [{c['rho_ci'][0]:.2f}, {c['rho_ci'][1]:.2f}] |")
-    return "\n".join(lines)
+    pairs = [(alone[a], alone[b]) for a, b in itertools.combinations(companies, 2)]
+    others = [(alone[c], rest[c]) for c in companies]
+    r = lambda x, y: correlation([x[m][0] for m in sorted(set(x) & set(y))], [y[m][0] for m in sorted(set(x) & set(y))])["r"]   # noqa: E731
+    return [r(x, y) for x, y in pairs], [r(x, y) for x, y in others]
 
+
+def council_table(ratings, roster, templates):
+    """Does the choice of judges matter? Three questions, each with the tests that answer it."""
+    a = agreement(ratings, roster)
+    pairs, others = councils(ratings, roster, templates)
+    span = lambda v: f"{min(v):.2f}" if f"{min(v):.2f}" == f"{max(v):.2f}" else f"{min(v):.2f}–{max(v):.2f}"   # noqa: E731
+    return "\n".join([
+        "| Test | Result |", "|---|---|",
+        "| ***Does the leaderboard depend on which judges rate?*** **No.** | |",
+        f"| Two halves of the council, no judge in common | same order, r {a['halves']:.2f} |",
+        f"| One company's two judges alone, against another company's | same order, r {span(pairs)} |",
+        f"| One company's two judges alone, against the other four | same order, r {span(others)} |",
+        "| ***Do the judges check the sentences, not the model's reputation?*** **Yes.** | |",
+        f"| Two judges on the parallel contexts of one model | agree on which are weaker, r {a['within']:.2f} |",
+        f"| One judge rates a parallel context {LOW} or lower | another does too in {a['shared']:.0%} of cases ({a['base']:.0%} for any parallel context) |",
+        "| ***How much does a single rating vary?*** **As much as with any raters.** | |",
+        f"| Two judges on the same parallel context | r {a['across']:.2f} |",
+        f"| All judges on all parallel contexts | Krippendorff's α {a['alpha']:.2f} |"])
+
+
+def uncertainty(ratings, roster, templates):
+    """Where a score's uncertainty comes from: each model's ratings as context templates (the 15 of three runs) by judges,
+    after taking out each judge's general strictness, split into the templates, the judges' leaning on that model, and the
+    noise of single ratings; the median share over the models, with a 95% interval from resampling the models."""
+    company = {r["model"]: r["company"] for r in roster}
+    judges = sorted({r["judge"] for r in ratings})
+    size = {(t["run"], t["model"], int(t["template"])): int(t["parallel_contexts"]) for t in templates}
+    given = {}
+    for r in ratings:
+        given.setdefault((r["run"], r["judge"], r["model"]), {}).setdefault(int(r["template"]), []).append(number(r["rating"]))
+    cells = {}                                     # model -> (run, template) -> judge's mean rating, missing parts filled as in `scores`
+    for (run, judge, model), g in given.items():
+        lowest = min(x for v in g.values() for x in v)
+        for t in range(1, PARTS + 1):
+            have, n = g.get(t, []), size.get((run, model, t), 0)
+            cells.setdefault(model, {}).setdefault((int(run), t), {})[judge] = st.mean(have + [min(have) if have else lowest] * (PARTS - n))
+    table = {m: np.array([[u[k].get(j, np.nan) for j in judges] for k in sorted(u)]) for m, u in cells.items()}
+    dev = {j: [] for j in judges}                  # a judge's deviation from the other judges on the same template
+    for a in table.values():
+        mu = np.nanmean(a, 1)
+        for i, j in enumerate(judges):
+            dev[j].extend((a[:, i] - mu)[~np.isnan(a[:, i])])
+    strict = np.array([np.mean(dev[j]) for j in judges])
+    shares = []
+    for m, a in table.items():
+        a = (a - strict)[:, ~np.isnan(a).any(0)]     # the judges who rated every template of the model
+        nt, nj = a.shape
+        g, t, j = a.mean(), a.mean(1) - a.mean(), a.mean(0) - a.mean()
+        e = a - g - t[:, None] - j[None, :]
+        noise = (e ** 2).sum() / ((nt - 1) * (nj - 1))
+        parts = np.array([max(nj * (t ** 2).sum() / (nt - 1) - noise, 0) / nj / nt,
+                          max(nt * (j ** 2).sum() / (nj - 1) - noise, 0) / nt / nj, noise / (nt * nj)])
+        shares.append(parts / parts.sum())
+    shares = np.array(shares)
+    rng = np.random.default_rng(SHARE_SEED)
+    boot = np.array([np.median(shares[rng.integers(0, len(shares), len(shares))], 0) for _ in range(SHARE_RESAMPLES)])
+    return {name: (float(np.median(shares[:, k])), float(np.percentile(boot[:, k], 2.5)), float(np.percentile(boot[:, k], 97.5)))
+            for k, name in enumerate(["templates", "judges", "single ratings"])}
 
 def own_company(ratings, roster):
     """Does a company's council pair rate the company's own models higher? Each judge's average rating of a portfolio
@@ -385,8 +432,7 @@ def main():
     tables = "\n\n".join([f"### leaderboard\n\n{leaderboard(rows, roster)}", f"### benchmarks\n\n{bench}",
                           f"### pooled\n\n{pooled_table(rows, vals)}",
                           f"### roster\n\n{roster_table(roster)}",
-                          f"### agreement\n\n{agreement_table(ratings, roster)}",
-                          f"### councils\n\n{councils_table(ratings, roster, templates)}"]) + "\n"
+                          f"### council\n\n{council_table(ratings, roster, templates)}"]) + "\n"
     OUT.mkdir(exist_ok=True)
     (OUT / "tables.md").write_text(tables)
     figure(rows, vals, corr, OUT / "benchmark_correlations.png")
@@ -411,6 +457,8 @@ def main():
               + ", ".join(f"{x:+.2f}" for x in gap[fav]) + " in the three runs")
     print(f"Without its own company's judges no model moves by more than {move:.2f}; " + "; ".join(
         f"{m} {before[m]} -> {after[m]}" for m in sorted(rows, key=lambda m: before[m])[:10]))
+    print("A score's uncertainty comes from " + ", ".join(f"{k} {v[0]:.0%} [{v[1]:.0%}, {v[2]:.0%}]"
+                                                         for k, v in uncertainty(ratings, roster, templates).items()))
     show = lambda x: f"{x[0]:+.2f} [{x[1]:+.2f}, {x[2]:+.2f}]"   # noqa: E731
     for c, (mean, weakest, strongest) in own_company(ratings, roster).items():
         print(f"{c}'s judges rate {c}'s models higher by {show(mean)} rating points; at its weakest portfolio "

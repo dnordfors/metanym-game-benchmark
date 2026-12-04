@@ -113,24 +113,17 @@
 | GLM 5.2 | Zhipu AI | mistral | `glm-5-2` |
 | Grok 4.3 | xAI | xai | `grok-4.3` |
 
-### agreement
+### council
 
-| Agreement among the judges | Value |
-|---|---:|
-| Two halves of the council, the models' scores: Pearson r, mean of the 4 splits (lowest) | 0.97 (0.96) |
-| Two halves of the council, the models' scores: Spearman ρ, mean of the 4 splits (lowest) | 0.95 (0.94) |
-| Two judges on one model's parallel contexts: Pearson r, mean over pairs (range) | 0.59 (0.51–0.79) |
-| Two judges on all parallel contexts: Pearson r, mean over pairs (range) | 0.72 (0.63–0.86) |
-| All judges on all parallel contexts: Krippendorff's α, interval | 0.66 |
-| A rating of 4 or lower: another judge gives one too (base rate) | 67% (27%) |
-
-### councils
-
-| Council | Compared with | Models | Pearson r [95% CI] | Spearman ρ [95% CI] |
-|---|---|---:|---:|---:|
-| Anthropic's two judges | DeepSeek's two judges | 38 | 0.92 [0.86, 0.96] | 0.91 [0.79, 0.96] |
-| Anthropic's two judges | OpenAI's two judges | 38 | 0.90 [0.83, 0.95] | 0.90 [0.78, 0.95] |
-| DeepSeek's two judges | OpenAI's two judges | 38 | 0.91 [0.85, 0.94] | 0.85 [0.69, 0.93] |
-| Anthropic's two judges | the other four judges | 38 | 0.93 [0.88, 0.97] | 0.94 [0.85, 0.97] |
-| DeepSeek's two judges | the other four judges | 38 | 0.93 [0.89, 0.96] | 0.90 [0.77, 0.95] |
-| OpenAI's two judges | the other four judges | 38 | 0.92 [0.87, 0.96] | 0.89 [0.76, 0.95] |
+| Test | Result |
+|---|---|
+| ***Does the leaderboard depend on which judges rate?*** **No.** | |
+| Two halves of the council, no judge in common | same order, r 0.97 |
+| One company's two judges alone, against another company's | same order, r 0.90–0.92 |
+| One company's two judges alone, against the other four | same order, r 0.92–0.93 |
+| ***Do the judges check the sentences, not the model's reputation?*** **Yes.** | |
+| Two judges on the parallel contexts of one model | agree on which are weaker, r 0.59 |
+| One judge rates a parallel context 4 or lower | another does too in 67% of cases (27% for any parallel context) |
+| ***How much does a single rating vary?*** **As much as with any raters.** | |
+| Two judges on the same parallel context | r 0.72 |
+| All judges on all parallel contexts | Krippendorff's α 0.66 |

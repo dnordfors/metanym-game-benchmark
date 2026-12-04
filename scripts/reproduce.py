@@ -354,18 +354,21 @@ def own_company(ratings, roster):
     return found
 
 def own_company_figure(full, without, roster, path):
-    """The top ten rated models side by side, in the order of the full leaderboard: scored by all judges, and by the judges
-    outside each model's company; horizontal bars with 95% intervals, which resample the model's context templates."""
+    """The top ten of the leaderboard side by side, in the order of the full leaderboard: scored by all judges, and by the
+    judges outside each model's company; horizontal bars with 95% intervals, which resample the model's context templates.
+    The anchor counts as a seven in both and has no interval."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     BLUE, INK, INK2, GRID = "#2a78d6", "#0b0b0b", "#52514e", "#e4e3df"
     anchor = [r["model"] for r in roster if r["role"].startswith("anchor")][0]
-    top = [m for m in sorted(full, key=lambda m: -full[m][0]) if m != anchor][:10]
+    top = sorted(full, key=lambda m: -full[m][0])[:10]
     fig, axes = plt.subplots(1, 2, figsize=(5.5, 3.0), dpi=200, sharex=True, sharey=True)
     for ax, rows, title in ((axes[0], full, "All judges"), (axes[1], without, "Without its own company's judges")):
         for y, m in enumerate(top):
             ax.barh(y, rows[m][0], height=0.6, color=BLUE, linewidth=0)
+            if m == anchor:
+                continue                           # the anchor is not rated: no interval
             ax.plot(rows[m][1:], [y, y], color=INK, linewidth=0.9)
             for x in rows[m][1:]:
                 ax.plot([x, x], [y - 0.15, y + 0.15], color=INK, linewidth=0.9)
@@ -378,7 +381,7 @@ def own_company_figure(full, without, roster, path):
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
         ax.spines["bottom"].set_color(GRID)
-    axes[0].set_yticks(range(len(top)), top, fontsize=7, color=INK)
+    axes[0].set_yticks(range(len(top)), [f"{m} (anchor)" if m == anchor else m for m in top], fontsize=7, color=INK)
     axes[0].invert_yaxis()
     fig.supxlabel("score (the axis starts at 5.5)", fontsize=7, color=INK)
     fig.tight_layout()

@@ -3,8 +3,8 @@ expected/tables.md, which holds them as printed in the paper.
 
     python scripts/reproduce.py
 
-Writes out/tables.md and out/benchmark_correlations.png, and prints the size of the average context template and the
-own-company preference (section 5). The
+Writes out/tables.md, out/benchmark_correlations.png and out/own_company.png, and prints the size of the average context
+template and the own-company preference (section 5). The
 intervals come from seeded resamples drawn in the order of the rows in data/, so they repeat exactly.
 """
 import csv
@@ -305,6 +305,41 @@ def own_company(ratings, roster):
         found[c] = [(point[k], float(np.percentile(boot[:, k], 2.5)), float(np.percentile(boot[:, k], 97.5))) for k in range(3)]
     return found
 
+def own_company_figure(full, without, roster, path):
+    """The top ten rated models side by side: each model's score from all judges and from the judges outside its company,
+    as horizontal bars with their 95% intervals, which resample the model's context templates."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    BLUE, LIGHT, INK, INK2, GRID = "#2a78d6", "#9cc1ee", "#0b0b0b", "#52514e", "#e4e3df"
+    anchor = [r["model"] for r in roster if r["role"].startswith("anchor")][0]
+    top = [m for m in sorted(full, key=lambda m: -full[m][0]) if m != anchor][:10]
+    fig, ax = plt.subplots(figsize=(5.5, 4.2), dpi=200)
+    for k, m in enumerate(top):
+        for off, rows, colour in ((-0.19, full, BLUE), (0.19, without, LIGHT)):
+            y = k + off
+            ax.barh(y, rows[m][0], height=0.36, color=colour, linewidth=0)
+            ax.plot(rows[m][1:], [y, y], color=INK, linewidth=1)
+            for x in rows[m][1:]:
+                ax.plot([x, x], [y - 0.1, y + 0.1], color=INK, linewidth=1)
+    ax.set_yticks(range(len(top)), top, fontsize=8, color=INK)
+    ax.invert_yaxis()
+    ax.set_xlim(5.5, 7.6)
+    ax.set_xlabel("score (the axis starts at 5.5)", fontsize=8, color=INK)
+    ax.tick_params(axis="x", labelsize=8, colors=INK2, length=0)
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="x", color=GRID, linewidth=0.6)
+    ax.set_axisbelow(True)
+    for side in ("top", "right", "left"):
+        ax.spines[side].set_visible(False)
+    ax.spines["bottom"].set_color(GRID)
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=LIGHT)],
+              labels=["all judges", "without its own company's judges"], loc="lower center", bbox_to_anchor=(0.4, 1.0),
+              ncol=2, frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(path, metadata={"Software": None})
+    plt.close(fig)
+
 def roster_table(roster):
     lines = ["| Model | Company | Served by | Model id |", "|---|---|---|---|"]
     for r in sorted(roster, key=lambda r: (r["company"], r["model"])):
@@ -358,6 +393,27 @@ def main():
     OUT.mkdir(exist_ok=True)
     (OUT / "tables.md").write_text(tables)
     figure(rows, vals, corr, OUT / "benchmark_correlations.png")
+    company = {r["model"]: r["company"] for r in roster}
+    without = scores([r for r in ratings if company[r["judge"]] != company[r["model"]]], roster, templates)
+    own_company_figure(rows, without, roster, OUT / "own_company.png")
+    place = lambda board: {m: k + 1 for k, m in enumerate(sorted(board, key=lambda m: -board[m][0]))}   # noqa: E731
+    before, after = place(rows), place(without)
+    move = max(abs(without[m][0] - rows[m][0]) for m in rows)
+    by = {}                                        # (run, model) -> judge -> average rating
+    for r in ratings:
+        by.setdefault((r["run"], r["model"]), {}).setdefault(r["judge"], []).append(number(r["rating"]))
+    for j in sorted({r["judge"] for r in ratings}):
+        gap = {}                                   # model -> the judge's rating less the outside judges', per run
+        for (run, m), js in by.items():
+            out = [st.mean(v) for i, v in js.items() if company[i] != company[j]]
+            if j in js and len(out) >= 2:
+                gap.setdefault(m, []).append(st.mean(js[j]) - st.mean(out))
+        base = st.mean(x for m, v in gap.items() if company[m] != company[j] for x in v)
+        fav = max((m for m in gap if company[m] == company[j]), key=lambda m: st.mean(gap[m]))
+        print(f"{j}: {base:+.2f} against the outside judges on other companies' models; most on {fav}, by "
+              + ", ".join(f"{x:+.2f}" for x in gap[fav]) + " in the three runs")
+    print(f"Without its own company's judges no model moves by more than {move:.2f}; " + "; ".join(
+        f"{m} {before[m]} -> {after[m]}" for m in sorted(rows, key=lambda m: before[m])[:10]))
     show = lambda x: f"{x[0]:+.2f} [{x[1]:+.2f}, {x[2]:+.2f}]"   # noqa: E731
     for c, (mean, weakest, strongest) in own_company(ratings, roster).items():
         print(f"{c}'s judges rate {c}'s models higher by {show(mean)} rating points; at its weakest portfolio "
@@ -371,7 +427,7 @@ def main():
         import difflib
         sys.stdout.writelines(difflib.unified_diff(expected.splitlines(True), tables.splitlines(True), "expected/tables.md", "out/tables.md"))
         sys.exit("The tables differ from the paper.")
-    print("Every table matches the paper. Written: out/tables.md, out/benchmark_correlations.png")
+    print("Every table matches the paper. Written: out/tables.md, out/benchmark_correlations.png, out/own_company.png")
 
 
 if __name__ == "__main__":

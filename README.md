@@ -16,7 +16,8 @@ the average context template and the numbers behind the paper's section 5, and e
 
 - `data/ratings.csv`: every factual rating the council gave in the three runs to a part the rated portfolio holds, one row each: the run, the judge, the
   model whose portfolio was rated, the context template's number in its portfolio (1–5), the parallel context (1–5) and the rating as the judge wrote
-  it. A council member never rates its own portfolio. The anchor, GPT-5.5's portfolio, counts as a seven and has no
+  it. A council member never rates its own portfolio. DeepSeek V4 Pro's ratings of Qwen3 30B's portfolio in run 2 are missing;
+  that portfolio is averaged over the other five judges. The anchor, GPT-5.5's portfolio, counts as a seven and has no
   ratings.
 - `data/portfolios.csv`: every portfolio of the three runs, with the reasoning tokens the vendor reported (empty where
   the vendor reports none).
@@ -29,7 +30,8 @@ the average context template and the numbers behind the paper's section 5, and e
   lowest of the portfolio (`scripts/reproduce.py`, `scores`).
 - `data/benchmarks.csv`: each model's public value on each benchmark of the benchmark table, with the listing it was
   read from, the source, the address and the date it was read.
-- `data/releases.csv`: each model's release date, with its source.
+- `data/releases.csv`: each model's release date, with its source. The anchor, GPT-5.5, counts as a seven and enters no
+  correlation, so it has no row here or in `data/benchmarks.csv`.
 - `data/roster.csv`: each model with its company, the service it was played through, its model id, and its role on
   the council.
 - `expected/tables.md`: the tables as printed in the paper.

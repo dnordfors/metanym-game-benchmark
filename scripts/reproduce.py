@@ -4,7 +4,7 @@ expected/tables.md, which holds them as printed in the paper.
     python scripts/reproduce.py
 
 Writes out/tables.md, out/benchmark_correlations.png and out/own_company.png, and prints the size of the average context
-template and the own-company preference (section 5). The
+template, the own-company preference (section 5) and what the anchor does to the factual ratings (section 3). The
 intervals come from seeded resamples drawn in the order of the rows in data/, so they repeat exactly.
 """
 import csv
@@ -27,6 +27,7 @@ PARTS = 5                                          # a portfolio: five context t
 MIN_VALUES = 3                                     # the common ability needs values on three benchmarks or more
 OWN_SEED, OWN_RESAMPLES = 20261108, 2000           # the own-company preference: resamples of the models
 PAIR_SEED, PAIR_RESAMPLES = 20261203, 2000         # two judges at a time: resamples of the models of a window
+ANCHOR_MODEL = "Claude Opus 4.5"                  # the anchor of data/anchoring.csv, pinned at 7 when it is used
 PANELS = ["GPQA Diamond (Vals.ai)", "MMLU-Pro (Vals.ai)", "LMArena, text",      # top row: the best-known benchmarks
           "AA Coding Index", "AA Intelligence Index", "AA Agentic Index"]     # bottom row: of the others, those that agree best
 
@@ -380,6 +381,24 @@ def figure(rows, vals, corr, path):
     fig.savefig(path, dpi=300, facecolor="white", metadata={"Software": None})
 
 
+def anchoring(rows):
+    """Without and with an anchor: each model's mean factual rating from the other judges, and F, the variance between
+    the models' means over the average variance of the judges' ratings of one model. The anchor model is counted in neither of
+    the two conditions, so both compare the same models."""
+    out = {}
+    for cond in ("none", "anchored"):
+        cell = {}                                  # (judge, model) -> the judge's average rating of the portfolio
+        for r in rows:
+            if r["condition"] == cond and r["judge"] != r["model"] and r["model"] != ANCHOR_MODEL:
+                cell.setdefault((r["judge"], r["model"]), []).append(number(r["rating"]))
+        per = {}
+        for (j, m), v in cell.items():
+            per.setdefault(m, []).append(st.mean(v))
+        means = {m: st.mean(v) for m, v in per.items()}
+        out[cond] = (st.pvariance(list(means.values())) / st.mean(st.pvariance(v) for v in per.values()), means)
+    return out
+
+
 def main():
     ratings, roster, templates = read("ratings.csv"), read("roster.csv"), read("templates.csv")
     rows = scores(ratings, roster, templates)
@@ -423,6 +442,13 @@ def main():
     print(f"{len(ratings)} ratings, {len(rows)} rows on the leaderboard; portfolios whose reply reports reasoning tokens: {reasoning}")
     print(f"{len(templates)} context templates; the average has {st.mean(int(t['words']) for t in templates):.1f} words "
           f"and {st.mean(int(t['slots']) for t in templates):.1f} slots")
+    anch = anchoring(read("anchoring.csv"))
+    (f0, m0), (f1, m1) = anch["none"], anch["anchored"]
+    print(f"Anchoring: F {f0:.2f} without an anchor, {f1:.2f} against it, over {len(m0)} models; without it "
+          f"{sum(v >= 9 for v in m0.values())} of them average 9 or more, against it the averages run "
+          f"{min(m1.values()):.2f} to {max(m1.values()):.2f}")
+    if (round(f0, 2), round(f1, 2)) != (0.20, 0.44):
+        sys.exit("The anchoring numbers differ from the paper.")
     expected = (HERE / "expected/tables.md").read_text()
     if tables != expected:
         import difflib

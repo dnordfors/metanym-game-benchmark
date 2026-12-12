@@ -10,7 +10,7 @@ bash reproduce.sh
 
 It needs Python 3.10 with numpy, scipy and matplotlib (`environment.yml`), makes no calls to any model, and takes a
 few seconds. It writes `out/tables.md`, `out/benchmark_correlations.png` and `out/own_company.png`, prints the size of
-the average context template and the numbers behind the paper's section 5, and ends with "Every table matches the paper."
+the average context template, the numbers behind the paper's section 5 and the anchoring numbers of its section 3, and ends with "Every table matches the paper."
 
 ## Files
 
@@ -34,6 +34,12 @@ the average context template and the numbers behind the paper's section 5, and e
   correlation, so it has no row here or in `data/benchmarks.csv`.
 - `data/roster.csv`: each model with its company, the service it was played through, its model id, and its role on
   the council.
+- `data/anchoring.csv`: the factual ratings of a separate run of the metanym game behind the paper's section 3 on the
+  anchor, one row per parallel context: whether the judge rated without an anchor (`none`) or against one
+  (`anchored`), the judge, the model whose portfolio was rated, the context template, the parallel context and the
+  rating. In that run twelve models each rated all twelve portfolios, with a rubric prompt and a roster of its own;
+  the anchor was Claude Opus 4.5's portfolio, counted as a seven. Three anchored replies could not be read and have no
+  rows.
 - `expected/tables.md`: the tables as printed in the paper.
 - `scripts/reproduce.py`: the computation.
 - `SHA256SUMS`: the checksum of every file.
